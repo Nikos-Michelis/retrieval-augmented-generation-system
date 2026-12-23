@@ -1,0 +1,17 @@
+# Your machine: the defaults match docker-compose.yml.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/docsearch}
+    username: ${DB_USER:docsearch}
+    password: ${DB_PASSWORD:docsearch}
+
+azure:
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:}
+    connection-string: ${STORAGE_CONNECTION_STRING:UseDevelopmentStorage=true}   # Azurite on localhost
+  openai:
+    endpoint: ${OPENAI_ENDPOINT:}
+
+logging.level:
+  com.rag: debug
+  org.springframework.jdbc.core: debug

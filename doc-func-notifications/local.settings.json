@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "java",
+    "COMMUNICATION_ENDPOINT": "",
+    "EMAIL_SENDER": "",
+    "EMAIL_RECIPIENT": "",
+    "STORAGE_ENDPOINT": "",
+    "EMAIL_TEMPLATE_CONTAINER": "email-templates"
+  }
+}

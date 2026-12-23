@@ -1,0 +1,6 @@
+com\rag\notifications\storage\EmailTemplateStorage.class
+com\rag\notifications\configuration\BlobStorageConfig.class
+com\rag\notifications\functionality\DocumentNotifier.class
+com\rag\notifications\configuration\EmailConfig.class
+com\rag\notifications\messaging\DocumentEmailSender.class
+com\rag\notifications\model\DocumentDetails.class
