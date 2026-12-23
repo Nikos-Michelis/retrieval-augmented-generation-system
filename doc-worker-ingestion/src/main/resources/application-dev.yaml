@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/docsearch}
+    username: ${DB_USER:docsearch}
+    password: ${DB_PASSWORD:docsearch}
+
+logging.level:
+  com.rag: debug
+  org.springframework.jdbc.core: debug   # shows the SQL

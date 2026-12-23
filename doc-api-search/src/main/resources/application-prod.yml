@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+azure:
+  storage:
+    endpoint: ${STORAGE_ENDPOINT}      # https://<account>.blob.core.windows.net
+    connection-string: ""              # not used: managed identity
+  openai:
+    endpoint: ${OPENAI_ENDPOINT}       # https://<resource>.openai.azure.com
