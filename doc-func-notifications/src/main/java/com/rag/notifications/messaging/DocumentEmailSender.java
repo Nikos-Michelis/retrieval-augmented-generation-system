@@ -29,7 +29,6 @@ public class DocumentEmailSender {
         send("Your document could not be processed", "document-failed.html", document, finishedAt);
     }
 
-    /** Throws when the template is missing or Azure rejects the email. It does not wait for the delivery. */
     private void send(String subject, String template, DocumentDetails document, OffsetDateTime finishedAt) {
         String html = templates.load(template)
                 .replace("{{documentId}}", document.documentId().toString())

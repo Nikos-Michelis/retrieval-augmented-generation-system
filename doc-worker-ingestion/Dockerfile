@@ -6,6 +6,6 @@ COPY src src
 RUN mvn -B -q package
 
 FROM eclipse-temurin:21-jre
-COPY --from=build /src/target/app.jar /app.jar
+COPY --from=build /src/target/doc-worker-ingestion.jar /doc-worker-ingestion.jar
 USER 1000
-ENTRYPOINT ["java", "-jar", "/app.jar"]
+ENTRYPOINT ["java", "-jar", "/doc-worker-ingestion.jar"]

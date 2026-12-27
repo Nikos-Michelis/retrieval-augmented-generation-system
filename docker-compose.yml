@@ -10,15 +10,22 @@ services:
       postgres: { condition: service_healthy }
       azurite: { condition: service_started }
 
+  # Off by default: it needs a Service Bus queue (RAG-06). Start it with --profile worker.
   doc-worker-ingestion:
-    build: doc-api-search
-    ports: [ "8081:8081" ]
+    profiles: ["worker"]
+    build: doc-worker-ingestion
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/docsearch
-      STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      SERVICEBUS_NAMESPACE: ${SERVICEBUS_NAMESPACE}
+      SERVICEBUS_QUEUE: ${SERVICEBUS_QUEUE:-sbq-documents}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT}
+      STORAGE_CONTAINER: ${STORAGE_CONTAINER:-documents}
+      OPENAI_ENDPOINT: ${OPENAI_ENDPOINT}
+      OPENAI_EMBEDDING_DEPLOYMENT: ${OPENAI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
+      EVENTGRID_TOPIC_ENDPOINT: ${EVENTGRID_TOPIC_ENDPOINT}
     depends_on:
       postgres: { condition: service_healthy }
-      doc-api-search: { condition: service_healthy }
+      doc-api-search: { condition: service_started }
 
   postgres:
     image: pgvector/pgvector:pg17
@@ -36,3 +43,18 @@ services:
     image: mcr.microsoft.com/azure-storage/azurite
     command: azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
     ports: ["10000:10000"]
+
+  localstack:
+    profiles: ["localstack"]
+    image: localstack/localstack-azure
+    ports:
+      - "127.0.0.1:4566:4566"              # Azure API, Blob Storage, Event Grid
+      - "127.0.0.1:4510-4559:4510-4559"    # Service Bus
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}    # from .env
+    volumes:
+      - localstack:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  localstack:

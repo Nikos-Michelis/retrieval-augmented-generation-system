@@ -33,7 +33,7 @@ public class DocumentController {
         UUID id = service.upload(file);
         return ResponseEntity.accepted()
                 .location(URI.create("/api/documents/" + id))
-                .body(new UploadAccepted(id, DocumentStatus.PENDING));
+                .body(new UploadAccepted(id, file.getName(), DocumentStatus.PENDING));
     }
 
     @GetMapping

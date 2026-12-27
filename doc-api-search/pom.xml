@@ -80,7 +80,7 @@
     </dependencies>
 
     <build>
-        <finalName>app</finalName>
+        <finalName>doc-api-search</finalName>
         <plugins>
             <!-- Packages the app as a runnable jar -->
             <plugin>

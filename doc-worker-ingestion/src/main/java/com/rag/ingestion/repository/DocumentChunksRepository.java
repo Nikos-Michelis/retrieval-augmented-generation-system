@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public interface DocumentChunksRepository extends Repository<Document, UUID> {
 
-    default void save(UUID documentId, List<Chunk> chunks, List<List<Float>> embeddings) {
+    default void saveAll(UUID documentId, List<Chunk> chunks, List<List<Float>> embeddings) {
         if (chunks.size() != embeddings.size()) {
             throw new IllegalStateException(chunks.size() + " chunks, " + embeddings.size() + " embeddings");
         }

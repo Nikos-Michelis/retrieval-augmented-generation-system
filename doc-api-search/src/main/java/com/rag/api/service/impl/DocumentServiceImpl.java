@@ -1,5 +1,6 @@
 package com.rag.api.service.impl;
 
+import com.rag.api.exceptions.UnprocessableDocumentException;
 import com.rag.api.service.DocumentService;
 import java.io.IOException;
 import java.io.InputStream;
@@ -24,28 +25,27 @@ public class DocumentServiceImpl implements DocumentService {
 
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
-    private final DocumentSourceRepository documents;
+    private final DocumentSourceRepository documentSourceRepository;
     private final DocumentStorage storage;
 
-    public DocumentServiceImpl(DocumentSourceRepository documents, DocumentStorage storage) {
-        this.documents = documents;
+    public DocumentServiceImpl(DocumentSourceRepository documentSourceRepository, DocumentStorage storage) {
+        this.documentSourceRepository = documentSourceRepository;
         this.storage = storage;
     }
 
-    /**
-     * The row is committed before the upload: BlobCreated can reach the worker within milliseconds,
-     * and the worker must find the row. For the same reason, do not add @Transactional here.
-     */
     @Override
     public UUID upload(MultipartFile file) {
+
+        if (file.isEmpty() || !(file.getSize() > 0)) throw new UnprocessableDocumentException("Invalid document: The document size should be greater than 0");
+
         try {
             requirePdf(file);
             UUID id = UUID.randomUUID();
-            documents.insertPending(id, displayName(file), file.getSize());
+            documentSourceRepository.insertPending(id, displayName(file), file.getSize());
             try {
                 storage.save(id, file);
             } catch (IOException | RuntimeException e) {
-                documents.updateStatus(id, DocumentStatus.FAILED);
+                documentSourceRepository.updateStatus(id, DocumentStatus.FAILED);
                 throw e;
             }
             return id;
@@ -56,12 +56,12 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     public List<Document> findLatest() {
-        return documents.findTop50ByOrderByCreatedAtDesc();
+        return documentSourceRepository.findTop50ByOrderByCreatedAtDesc();
     }
 
     @Override
     public Optional<Document> findById(UUID id) {
-        return documents.findById(id);
+        return documentSourceRepository.findById(id);
     }
 
     private static void requirePdf(MultipartFile file) throws IOException {

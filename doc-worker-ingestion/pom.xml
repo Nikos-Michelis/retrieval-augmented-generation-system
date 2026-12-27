@@ -110,7 +110,7 @@
     </dependencies>
 
     <build>
-        <finalName>app</finalName>
+        <finalName>doc-worker-ingestion</finalName>
         <plugins>
             <!-- Compiles the code and runs Lombok -->
             <plugin>

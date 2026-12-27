@@ -9,10 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface DocumentService {
 
-    /** Stores the PDF and returns the new document's id; the document starts PENDING. */
     UUID upload(MultipartFile file);
-
     List<Document> findLatest();
-
     Optional<Document> findById(UUID id);
 }

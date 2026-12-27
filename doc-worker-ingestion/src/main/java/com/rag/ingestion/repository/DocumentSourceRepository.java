@@ -15,5 +15,5 @@ public interface DocumentSourceRepository extends CrudRepository<Document, UUID>
 
     @Modifying
     @Query("UPDATE document_source SET status = :status WHERE id = :id AND status <> 'READY'")
-    void updateStatus(UUID id, DocumentStatus status);
+    int updateStatus(UUID id, DocumentStatus status);
 }

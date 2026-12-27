@@ -15,13 +15,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class SearchServiceImpl implements SearchService {
 
     private final EmbeddingClient embeddings;
-    private final SearchRepository search;
-    private final boolean keywordsOnly;     // no OPENAI_ENDPOINT, for example in Docker Compose
+    private final SearchRepository searchRepository;
+    private final boolean keywordsOnly;
 
-    public SearchServiceImpl(EmbeddingClient embeddings, SearchRepository search,
-                             @Value("${azure.openai.endpoint}") String openAiEndpoint) {
+    public SearchServiceImpl(
+            EmbeddingClient embeddings,
+            SearchRepository searchRepository,
+            @Value("${azure.openai.endpoint}") String openAiEndpoint
+    ) {
         this.embeddings = embeddings;
-        this.search = search;
+        this.searchRepository = searchRepository;
         this.keywordsOnly = openAiEndpoint.isBlank();
     }
 
@@ -31,6 +34,6 @@ public class SearchServiceImpl implements SearchService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "q must have 1 to 500 characters");
         }
         List<Float> embedding = keywordsOnly ? null : embeddings.embed(List.of(question)).getFirst();
-        return search.search(question, embedding);
+        return searchRepository.search(question, embedding);
     }
 }

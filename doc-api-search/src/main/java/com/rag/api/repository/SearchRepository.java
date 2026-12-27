@@ -37,7 +37,8 @@ public interface SearchRepository extends Repository<Document, UUID> {
               SELECT id, row_number() OVER (ORDER BY score DESC, id) AS rank
               FROM (
                 SELECT c.id, ts_rank_cd(c.search, words.query) AS score
-                FROM document_chunks c, words
+                FROM document_chunks c
+                CROSS JOIN words
                 WHERE c.search @@ words.query
                 ORDER BY score DESC, c.id
                 LIMIT 20
