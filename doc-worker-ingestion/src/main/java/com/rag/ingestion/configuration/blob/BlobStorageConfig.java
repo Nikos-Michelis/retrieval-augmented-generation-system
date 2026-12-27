@@ -11,8 +11,16 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class BlobStorageConfig {
 
+    /** The connection string is only for LocalStack; Azure uses the endpoint and the credential. */
     @Bean
-    public BlobServiceClient blobServiceClient(@Value("${azure.storage.endpoint}") String endpoint, TokenCredential credential) {
+    public BlobServiceClient blobServiceClient(
+            @Value("${azure.storage.endpoint}") String endpoint,
+            @Value("${azure.storage.connection-string}") String connectionString,
+            TokenCredential credential
+    ) {
+        if (!connectionString.isBlank()) {
+            return new BlobServiceClientBuilder().connectionString(connectionString).buildClient();
+        }
         return new BlobServiceClientBuilder()
                 .endpoint(endpoint)
                 .credential(credential)

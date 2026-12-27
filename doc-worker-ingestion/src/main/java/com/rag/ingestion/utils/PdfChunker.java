@@ -2,9 +2,9 @@ package com.rag.ingestion.utils;
 
 import com.rag.ingestion.model.Chunk;
 import com.rag.ingestion.settings.exceptions.UnprocessableDocumentException;
+import com.rag.ingestion.utils.PdfLineExtractor.Line;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -18,21 +18,38 @@ public class PdfChunker {
     private static final int OVERLAP = 200;
 
     public List<Chunk> split(byte[] pdf) {
-        List<Chunk> chunks = new ArrayList<>();
         try (PDDocument document = Loader.loadPDF(pdf)) {
-            PDFTextStripper stripper = new PDFTextStripper();
-            for (int page = 1; page <= document.getNumberOfPages(); page++) {
-                stripper.setStartPage(page);
-                stripper.setEndPage(page);
-                addChunks(chunks, page, clean(stripper.getText(document)));
-            }
+            return split(PdfLineExtractor.extract(document));
         } catch (IOException e) {
             throw new UnprocessableDocumentException("Cannot read the PDF", e);
         }
+    }
+
+    private static List<Chunk> split(List<Line> lines) {
+        List<Chunk> chunks = new ArrayList<>();
+        StringBuilder text = new StringBuilder();
+        String section = null;
+        Line previous = null;
+
+        for (Line line : lines) {
+            boolean afterHeading = previous != null && previous.heading();
+            boolean newPage = previous != null && previous.page() != line.page();
+            if (newPage || line.heading() && !afterHeading) {
+                addChunks(chunks, previous, section, text);
+            }
+            if (line.heading()) {
+                section = line.text();
+            }
+            text.append(line.text()).append(' ');
+            previous = line;
+        }
+        addChunks(chunks, previous, section, text);
         return chunks;
     }
 
-    private static void addChunks(List<Chunk> chunks, int page, String text) {
+    private static void addChunks(List<Chunk> chunks, Line last, String section, StringBuilder buffer) {
+        String text = buffer.toString().strip();
+        buffer.setLength(0);
         int start = 0;
         while (start < text.length()) {
             int end = Math.min(start + SIZE, text.length());
@@ -42,15 +59,11 @@ public class PdfChunker {
                     end = space;
                 }
             }
-            chunks.add(new Chunk(page, text.substring(start, end).strip()));
+            chunks.add(new Chunk(last.page(), section, text.substring(start, end).strip()));
             if (end == text.length()) {
                 break;
             }
             start = end - OVERLAP;
         }
-    }
-
-    private static String clean(String text) {
-        return text.replace("\0", "").replaceAll("\\s+", " ").strip();
     }
 }

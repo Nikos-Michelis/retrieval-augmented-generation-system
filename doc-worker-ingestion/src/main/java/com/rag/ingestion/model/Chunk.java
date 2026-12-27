@@ -1,4 +1,5 @@
 package com.rag.ingestion.model;
 
-public record Chunk(int page, String content) {
+/** section is null when the text has no heading before it. */
+public record Chunk(int page, String section, String content) {
 }

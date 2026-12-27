@@ -11,6 +11,7 @@ azure:
     connection-string: ${STORAGE_CONNECTION_STRING:UseDevelopmentStorage=true}   # Azurite on localhost
   openai:
     endpoint: ${OPENAI_ENDPOINT:}
+    embedding-path: /v1/embeddings       # api.openai.com; Azure uses /openai/v1/embeddings
 
 logging.level:
   com.rag: debug

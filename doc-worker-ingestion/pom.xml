@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <spring-cloud-azure.version>7.5.0</spring-cloud-azure.version>
+        <spring-cloud-azure.version>7.6.0</spring-cloud-azure.version>
         <pdfbox.version>3.0.5</pdfbox.version>
     </properties>
 
@@ -71,6 +71,11 @@
         <dependency>
             <groupId>com.azure</groupId>
             <artifactId>azure-messaging-servicebus</artifactId>
+        </dependency>
+        <!-- @ServiceBusListener -->
+        <dependency>
+            <groupId>com.azure.spring</groupId>
+            <artifactId>spring-messaging-azure-servicebus</artifactId>
         </dependency>
         <!-- Event Grid: reads BlobCreated events and publishes document events -->
         <dependency>

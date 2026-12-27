@@ -16,8 +16,13 @@ public class OpenAiConfig {
     private static final TokenRequestContext SCOPE =
             new TokenRequestContext().addScopes("https://ai.azure.com/.default");
 
+    /** The key is only for the OpenAI API in development; Azure uses the credential. */
     @Bean
-    public RestClient openAiRestClient(@Value("${azure.openai.endpoint}") String endpoint, TokenCredential credential) {
+    public RestClient openAiRestClient(
+            @Value("${azure.openai.endpoint}") String endpoint,
+            @Value("${azure.openai.api-key}") String apiKey,
+            TokenCredential credential
+    ) {
         JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory();
         requests.setReadTimeout(Duration.ofSeconds(60));
 
@@ -25,7 +30,8 @@ public class OpenAiConfig {
                 .baseUrl(endpoint)
                 .requestFactory(requests)
                 .requestInterceptor((request, body, execution) -> {
-                    request.getHeaders().setBearerAuth(credential.getTokenSync(SCOPE).getToken());
+                    String token = apiKey.isBlank() ? credential.getTokenSync(SCOPE).getToken() : apiKey;
+                    request.getHeaders().setBearerAuth(token);
                     return execution.execute(request, body);
                 })
                 .build();

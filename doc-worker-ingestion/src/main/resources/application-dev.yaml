@@ -5,6 +5,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/docsearch}
     username: ${DB_USER:docsearch}
     password: ${DB_PASSWORD:docsearch}
+  cloud.azure.servicebus:
+    connection-string: ${SERVICEBUS_CONNECTION_STRING}   # LocalStack
+
+azure.openai.embedding-path: /v1/embeddings   # api.openai.com; Azure uses /openai/v1/embeddings
 
 logging.level:
   com.rag: debug

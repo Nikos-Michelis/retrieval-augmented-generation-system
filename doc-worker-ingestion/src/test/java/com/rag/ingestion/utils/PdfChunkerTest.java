@@ -26,8 +26,26 @@ class PdfChunkerTest {
         byte[] pdf = pdf(List.of("Remote work is limited to two days"), List.of("Laptops are provided"));
 
         assertThat(chunker.split(pdf)).containsExactly(
-                new Chunk(1, "Remote work is limited to two days"),
-                new Chunk(2, "Laptops are provided"));
+                new Chunk(1, null, "Remote work is limited to two days"),
+                new Chunk(2, null, "Laptops are provided"));
+    }
+
+    @Test
+    void startsANewChunkAtEachHeading() throws IOException {
+        byte[] pdf = pdf(List.of("# Holidays", "You have 25 days a year", "# Equipment", "The company provides a laptop"));
+
+        assertThat(chunker.split(pdf)).containsExactly(
+                new Chunk(1, "Holidays", "Holidays You have 25 days a year"),
+                new Chunk(1, "Equipment", "Equipment The company provides a laptop"));
+    }
+
+    @Test
+    void keepsTheSectionOnTheNextPage() throws IOException {
+        byte[] pdf = pdf(List.of("# Holidays", "You have 25 days a year"), List.of("Ask your manager first"));
+
+        assertThat(chunker.split(pdf)).containsExactly(
+                new Chunk(1, "Holidays", "Holidays You have 25 days a year"),
+                new Chunk(2, "Holidays", "Ask your manager first"));
     }
 
     @Test
@@ -51,7 +69,7 @@ class PdfChunkerTest {
                 .isInstanceOf(UnprocessableDocumentException.class);
     }
 
-    /** One page for each list of lines. */
+    /** One page for each list of lines. A line that starts with "# " is a heading, in larger text. */
     @SafeVarargs
     private static byte[] pdf(List<String>... pages) throws IOException {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -60,10 +78,11 @@ class PdfChunkerTest {
                 document.addPage(page);
                 try (PDPageContentStream content = new PDPageContentStream(document, page)) {
                     content.beginText();
-                    content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
                     content.newLineAtOffset(50, 750);
                     for (String line : lines) {
-                        content.showText(line);
+                        boolean heading = line.startsWith("# ");
+                        content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), heading ? 16 : 10);
+                        content.showText(heading ? line.substring(2) : line);
                         content.newLineAtOffset(0, -12);
                     }
                     content.endText();

@@ -11,9 +11,8 @@ import java.util.UUID;
 
 public interface DocumentSourceRepository extends CrudRepository<Document, UUID> {
 
-    @Modifying
-    @Query("INSERT INTO document_source (id, file_name, size_bytes) VALUES (:id, :fileName, :sizeBytes)")
-    void insertPending(UUID id, String fileName, long sizeBytes);
+    @Query("INSERT INTO document_source (id, file_name, size_bytes) VALUES (:id, :fileName, :sizeBytes) RETURNING *")
+    Document insertRecord(UUID id, String fileName, long sizeBytes);
 
     @Modifying
     @Query("UPDATE document_source SET status = :status WHERE id = :id AND status <> 'READY'")

@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface DocumentService {
 
-    UUID upload(MultipartFile file);
+    Document upload(MultipartFile file);
     List<Document> findLatest();
     Optional<Document> findById(UUID id);
 }

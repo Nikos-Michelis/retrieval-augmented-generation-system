@@ -17,4 +17,5 @@ azure:
     container: ${STORAGE_CONTAINER:documents}
   openai:
     embedding-deployment: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
+    api-key: ${OPENAI_KEY:}              # development only, empty in Azure
     embedding-path: /openai/v1/embeddings

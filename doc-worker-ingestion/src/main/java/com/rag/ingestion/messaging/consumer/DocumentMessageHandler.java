@@ -1,14 +1,16 @@
 package com.rag.ingestion.messaging.consumer;
 
 import com.azure.messaging.eventgrid.EventGridEvent;
-import com.azure.messaging.servicebus.ServiceBusErrorContext;
 import com.azure.messaging.servicebus.ServiceBusReceivedMessage;
 import com.azure.messaging.servicebus.ServiceBusReceivedMessageContext;
 import com.azure.messaging.servicebus.models.DeadLetterOptions;
+import com.azure.spring.messaging.servicebus.implementation.core.annotation.ServiceBusListener;
+import com.azure.spring.messaging.servicebus.support.ServiceBusMessageHeaders;
 import com.rag.ingestion.service.DocumentProcessor;
 import com.rag.ingestion.settings.exceptions.UnprocessableDocumentException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -22,9 +24,11 @@ public class DocumentMessageHandler {
     private static final int MAX_DELIVERIES = 10;
     private final DocumentProcessor processor;
 
-    public void onMessage(ServiceBusReceivedMessageContext context) {
-        ServiceBusReceivedMessage message = context.getMessage();
-
+    @ServiceBusListener(destination = "${azure.servicebus.queue}", concurrency = "1")
+    public void onMessage(
+            ServiceBusReceivedMessage message,
+            @Header(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT) ServiceBusReceivedMessageContext context
+    ) {
         Optional<UUID> documentId = getDocumentId(message);
         if (documentId.isEmpty()) {
             context.deadLetter(new DeadLetterOptions().setDeadLetterReason("UnreadableMessage"));
@@ -46,11 +50,6 @@ public class DocumentMessageHandler {
                 context.deadLetter(new DeadLetterOptions().setDeadLetterReason("ProcessingFailed"));
             }
         }
-    }
-
-
-    public void onError(ServiceBusErrorContext context) {
-        log.error("Service Bus error, source {}", context.getErrorSource(), context.getException());
     }
 
     private Optional<UUID> getDocumentId(ServiceBusReceivedMessage message) {

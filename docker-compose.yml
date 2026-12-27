@@ -1,14 +1,18 @@
-# Local development only. The Azurite key below is Microsoft's public development key.
+# Local development only.
 services:
   doc-api-search:
     build: doc-api-search
     ports: ["8080:8080"]
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/docsearch
-      STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      STORAGE_CONNECTION_STRING: ${STORAGE_CONNECTION_STRING}
+      OPENAI_ENDPOINT: ${OPENAI_ENDPOINT}
+      OPENAI_KEY: ${OPENAI_KEY}
+      OPENAI_EMBEDDING_DEPLOYMENT: ${OPENAI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
+    extra_hosts:
+      - "stdocsearchdev.blob.core.azure.localhost.localstack.cloud:host-gateway"
     depends_on:
       postgres: { condition: service_healthy }
-      azurite: { condition: service_started }
 
   # Off by default: it needs a Service Bus queue (RAG-06). Start it with --profile worker.
   doc-worker-ingestion:
@@ -17,12 +21,20 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/docsearch
       SERVICEBUS_NAMESPACE: ${SERVICEBUS_NAMESPACE}
+      SERVICEBUS_CONNECTION_STRING: ${SERVICEBUS_CONNECTION_STRING}
       SERVICEBUS_QUEUE: ${SERVICEBUS_QUEUE:-sbq-documents}
       STORAGE_ENDPOINT: ${STORAGE_ENDPOINT}
+      STORAGE_CONNECTION_STRING: ${STORAGE_CONNECTION_STRING}
       STORAGE_CONTAINER: ${STORAGE_CONTAINER:-documents}
       OPENAI_ENDPOINT: ${OPENAI_ENDPOINT}
+      OPENAI_KEY: ${OPENAI_KEY}
       OPENAI_EMBEDDING_DEPLOYMENT: ${OPENAI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
       EVENTGRID_TOPIC_ENDPOINT: ${EVENTGRID_TOPIC_ENDPOINT}
+      EVENTGRID_TOPIC_KEY: ${EVENTGRID_TOPIC_KEY}
+    extra_hosts:
+      - "sb-docsearch-dev.servicebus.azure.localhost.localstack.cloud:host-gateway"
+      - "stdocsearchdev.blob.core.azure.localhost.localstack.cloud:host-gateway"
+      - "evgt-docsearch-dev.azure.localhost.localstack.cloud:host-gateway"
     depends_on:
       postgres: { condition: service_healthy }
       doc-api-search: { condition: service_started }
@@ -38,11 +50,6 @@ services:
       test: ["CMD-SHELL", "pg_isready -U docsearch"]
       interval: 3s
       retries: 20
-
-  azurite:
-    image: mcr.microsoft.com/azure-storage/azurite
-    command: azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
-    ports: ["10000:10000"]
 
   localstack:
     profiles: ["localstack"]

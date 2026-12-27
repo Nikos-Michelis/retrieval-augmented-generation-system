@@ -17,6 +17,7 @@ public interface DocumentChunksRepository extends Repository<Document, UUID> {
         }
         insertAll(documentId,
                 chunks.stream().map(Chunk::page).toArray(Integer[]::new),
+                chunks.stream().map(Chunk::section).toArray(String[]::new),
                 chunks.stream().map(Chunk::content).toArray(String[]::new),
                 embeddings.stream().map(List::toString).toArray(String[]::new));
     }
@@ -24,12 +25,12 @@ public interface DocumentChunksRepository extends Repository<Document, UUID> {
     /** One INSERT for all chunks: unnest turns the arrays into rows, and position is the row number. */
     @Modifying
     @Query("""
-            INSERT INTO document_chunks (document_id, position, page, content, embedding)
-            SELECT :documentId, position - 1, page, content, CAST(embedding AS vector)
-            FROM unnest(:pages, :contents, :embeddings) 
-                WITH ORDINALITY AS chunk (page, content, embedding, position)
+            INSERT INTO document_chunks (document_id, position, page, section, content, embedding)
+            SELECT :documentId, position - 1, page, section, content, CAST(embedding AS vector)
+            FROM unnest(:pages, :sections, :contents, :embeddings) 
+                WITH ORDINALITY AS chunk (page, section, content, embedding, position)
             """)
-    void insertAll(UUID documentId, Integer[] pages, String[] contents, String[] embeddings);
+    void insertAll(UUID documentId, Integer[] pages, String[] sections, String[] contents, String[] embeddings);
 
     @Modifying
     @Query("DELETE FROM document_chunks WHERE document_id = :documentId")

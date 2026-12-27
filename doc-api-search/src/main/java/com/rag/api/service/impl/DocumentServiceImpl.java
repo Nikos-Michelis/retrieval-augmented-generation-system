@@ -34,23 +34,26 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     @Override
-    public UUID upload(MultipartFile file) {
+    public Document upload(MultipartFile file) {
 
         if (file.isEmpty() || !(file.getSize() > 0)) throw new UnprocessableDocumentException("Invalid document: The document size should be greater than 0");
 
         try {
             requirePdf(file);
-            UUID id = UUID.randomUUID();
-            documentSourceRepository.insertPending(id, displayName(file), file.getSize());
-            try {
-                storage.save(id, file);
-            } catch (IOException | RuntimeException e) {
-                documentSourceRepository.updateStatus(id, DocumentStatus.FAILED);
-                throw e;
-            }
-            return id;
+            Document document = documentSourceRepository.insertRecord(UUID.randomUUID(), displayName(file), file.getSize());
+            store(document.id(), file);
+            return document;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    private void store(UUID id, MultipartFile file) throws IOException {
+        try {
+            storage.save(id, file);
+        } catch (IOException | RuntimeException e) {
+            documentSourceRepository.updateStatus(id, DocumentStatus.FAILED);
+            throw e;
         }
     }
 
