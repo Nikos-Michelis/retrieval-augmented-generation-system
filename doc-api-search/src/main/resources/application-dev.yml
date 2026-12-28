@@ -4,14 +4,15 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/docsearch}
     username: ${DB_USER:docsearch}
     password: ${DB_PASSWORD:docsearch}
+  ai:
+    openai:
+      base-url: https://api.openai.com/v1
+      api-key: ${OPENAI_KEY:}
 
 azure:
   storage:
     endpoint: ${STORAGE_ENDPOINT:}
-    connection-string: ${STORAGE_CONNECTION_STRING:UseDevelopmentStorage=true}   # Azurite on localhost
-  openai:
-    endpoint: ${OPENAI_ENDPOINT:}
-    embedding-path: /v1/embeddings       # api.openai.com; Azure uses /openai/v1/embeddings
+    connection-string: ${STORAGE_CONNECTION_STRING:UseDevelopmentStorage=true}
 
 logging.level:
   com.rag: debug

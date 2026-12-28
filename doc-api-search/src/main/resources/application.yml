@@ -1,21 +1,35 @@
 spring:
-  application.name: doc-api-search
-  profiles.default: dev
+  application:
+    name: doc-api-search
+  profiles:
+    active: ${API_PROFILE:dev}
   datasource:
-    hikari.maximum-pool-size: 5        # multiplied by the number of replicas
-  servlet.multipart:
-    max-file-size: 50MB
-    max-request-size: 51MB
-  mvc.problemdetails.enabled: true
+    hikari:
+      maximum-pool-size: 5
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 51MB
+  mvc:
+    problemdetails:
+      enabled: true
+  ai:
+    openai:
+      embedding:
+        model: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
+        timeout: 5s
+        max-retries: 0
 
-server.tomcat.max-swallow-size: 100MB
+server:
+  tomcat:
+    max-swallow-size: 100MB
 
-management.endpoint.health.probes.enabled: true
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
 
 azure:
   storage:
     container: ${STORAGE_CONTAINER:documents}
-  openai:
-    embedding-deployment: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
-    api-key: ${OPENAI_KEY:}              # development only, empty in Azure
-    embedding-path: /openai/v1/embeddings

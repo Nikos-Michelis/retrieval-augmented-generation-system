@@ -5,14 +5,15 @@ import com.rag.ingestion.model.DocumentStatus;
 import com.rag.ingestion.repository.DocumentChunksRepository;
 import com.rag.ingestion.repository.DocumentSourceRepository;
 import com.rag.ingestion.service.DocumentPersistenceService;
+import com.rag.ingestion.settings.exceptions.embedding.EmbeddingMismatchException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-/** Its own class on purpose: @Transactional is ignored when a method is called from inside the same class. */
 @Service
 @RequiredArgsConstructor
 public class DocumentPersistenceServiceImpl implements DocumentPersistenceService {
@@ -27,10 +28,19 @@ public class DocumentPersistenceServiceImpl implements DocumentPersistenceServic
 
     @Transactional
     @Override
-    public void saveChunks(UUID id, List<Chunk> chunks, List<List<Float>> embeddings) {
+    public void saveOverlappingChunks(UUID id, List<Chunk> chunks, List<float[]> embeddings) {
         if (documentSourceRepository.lockAndGetStatus(id) == DocumentStatus.READY) return;
 
-        documentChunksRepository.saveAll(id, chunks, embeddings);
+        if (chunks.size() != embeddings.size()) {
+            throw new EmbeddingMismatchException(chunks.size() + " chunks, " + embeddings.size() + " embeddings");
+        }
+
+        Integer[] pages = chunks.stream().map(Chunk::page).toArray(Integer[]::new);
+        String[] sections = chunks.stream().map(Chunk::section).toArray(String[]::new);
+        String[] content = chunks.stream().map(Chunk::content).toArray(String[]::new);
+        String[] convertedEmbeddings = embeddings.stream().map(Arrays::toString).toArray(String[]::new);
+
+        documentChunksRepository.saveAll(id, pages, sections, content, convertedEmbeddings);
         documentSourceRepository.updateStatus(id, DocumentStatus.READY);
     }
 }

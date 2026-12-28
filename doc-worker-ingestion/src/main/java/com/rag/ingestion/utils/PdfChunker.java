@@ -1,7 +1,7 @@
 package com.rag.ingestion.utils;
 
 import com.rag.ingestion.model.Chunk;
-import com.rag.ingestion.settings.exceptions.UnprocessableDocumentException;
+import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
 import com.rag.ingestion.utils.PdfLineExtractor.Line;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -21,7 +21,7 @@ public class PdfChunker {
         try (PDDocument document = Loader.loadPDF(pdf)) {
             return splitByPageAndHeading(PdfLineExtractor.extract(document));
         } catch (IOException e) {
-            throw new UnprocessableDocumentException("Cannot read the PDF", e);
+            throw new DocumentUnprocessableException("Cannot read the document", e);
         }
     }
 

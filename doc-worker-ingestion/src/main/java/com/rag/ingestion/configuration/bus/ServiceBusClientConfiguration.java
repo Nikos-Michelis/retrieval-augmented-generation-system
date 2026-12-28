@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
 
-/** Settings for every @ServiceBusListener. The connection comes from spring.cloud.azure.servicebus. */
 @Configuration(proxyBeanMethods = false)
 public class ServiceBusClientConfiguration {
 

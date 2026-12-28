@@ -8,5 +8,5 @@ import java.util.UUID;
 
 public interface DocumentPersistenceService {
     int updateStatus(UUID id, DocumentStatus documentStatus);
-    void saveChunks(UUID id, List<Chunk> chunks, List<List<Float>> embeddings);
+    void saveOverlappingChunks(UUID id, List<Chunk> chunks, List<float[]> embeddings);
 }

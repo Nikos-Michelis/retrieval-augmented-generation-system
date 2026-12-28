@@ -1,7 +1,7 @@
 package com.rag.ingestion.utils;
 
 import com.rag.ingestion.model.Chunk;
-import com.rag.ingestion.settings.exceptions.UnprocessableDocumentException;
+import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -66,7 +66,7 @@ class PdfChunkerTest {
     @Test
     void rejectsABrokenPdf() {
         assertThatThrownBy(() -> chunker.splitIntoOverlappingChunks("%PDF-broken".getBytes()))
-                .isInstanceOf(UnprocessableDocumentException.class);
+                .isInstanceOf(DocumentUnprocessableException.class);
     }
 
     /** One page for each list of lines. A line that starts with "# " is a heading, in larger text. */

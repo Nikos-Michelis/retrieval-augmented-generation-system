@@ -6,13 +6,14 @@ import jakarta.annotation.Nullable;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.Repository;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 public interface SearchRepository extends Repository<Document, UUID> {
 
-    default List<SearchHit> hybridSearch(String question, List<Float> embedding) {
-        return search(question, embedding.toString());
+    default List<SearchHit> hybridSearch(String question, float[] embedding) {
+        return search(question, Arrays.toString(embedding));   // "[0.1, 0.2]" is pgvector's format
     }
 
     default List<SearchHit> fullTextSearch(String question) {

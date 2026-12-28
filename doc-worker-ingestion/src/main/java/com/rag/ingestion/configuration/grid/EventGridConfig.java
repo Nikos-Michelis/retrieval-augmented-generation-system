@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class EventGridConfig {
 
-    /** The key is only for LocalStack; Azure uses the credential. */
     @Bean
     public EventGridPublisherClient<EventGridEvent> eventGridClient(
             @Value("${azure.eventgrid.endpoint}") String endpoint,

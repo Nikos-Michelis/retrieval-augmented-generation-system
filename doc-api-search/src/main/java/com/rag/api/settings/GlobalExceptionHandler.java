@@ -4,6 +4,7 @@ import com.azure.core.exception.ResourceNotFoundException;
 import com.rag.api.settings.exceptions.auth.RateLimitException;
 import com.rag.api.settings.exceptions.common.ConflictException;
 import com.rag.api.settings.exceptions.common.RemoteServiceUnavailableException;
+import com.rag.api.settings.exceptions.document.DocumentException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -136,13 +137,26 @@ public class GlobalExceptionHandler {
                 );
     }
 
+    @ExceptionHandler(DocumentException.class)
+    public ResponseEntity<ExceptionResponse> handleException(DocumentException exp) {
+        return ResponseEntity
+                .status(exp.getErrorCode().getHttpStatus())
+                .body(ExceptionResponse.builder()
+                        .businessErrorCode(exp.getErrorCode().getCode())
+                        .businessErrorDescription(exp.getErrorCode().getDescription())
+                        .error(exp.getMessage())
+                        .build()
+                );
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ExceptionResponse> handleException(RuntimeException exp) {
         exp.printStackTrace();
         return ResponseEntity
                 .status(INTERNAL_SERVER_ERROR)
                 .body(ExceptionResponse.builder()
-                        .businessErrorDescription("Oops! somthing went wrong, try again later.")
+                        .businessErrorCode(INTERNAL_ERROR.getCode())
+                        .businessErrorDescription(INTERNAL_ERROR.getDescription())
                         .error(exp.getMessage())
                         .build()
                 );

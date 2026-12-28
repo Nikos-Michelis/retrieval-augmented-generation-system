@@ -1,4 +1,4 @@
-package com.rag.api.settings.exceptions.subscription;
+package com.rag.ingestion.settings.exceptions.subscription;
 
 import org.springframework.http.HttpStatus;
 

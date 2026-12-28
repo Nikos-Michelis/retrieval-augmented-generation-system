@@ -2,11 +2,19 @@ spring:
   application:
     name: doc-worker-ingestion
   profiles:
-    default: dev                       # Azure sets SPRING_PROFILES_ACTIVE=prod
+    active: ${API_PROFILE:dev}
   main:
     web-application-type: none
     keep-alive: true
-  data.jdbc.dialect: postgresql        # lets the worker start while the database is down
+  data:
+    jdbc:
+      dialect: postgresql
+  ai:
+    openai:
+      embedding:
+        model: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
+        timeout: 5s
+        max-retries: 0
 
 azure:
   servicebus:
@@ -16,12 +24,6 @@ azure:
     endpoint: ${STORAGE_ENDPOINT}      # https://<account>.blob.core.windows.net
     connection-string: ${STORAGE_CONNECTION_STRING:}   # LocalStack only, empty in Azure
     container: ${STORAGE_CONTAINER:documents}
-
-  openai:
-    endpoint: ${OPENAI_ENDPOINT}      # https://<resource>.openai.azure.com
-    embedding-deployment: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
-    api-key: ${OPENAI_KEY:}              # development only, empty in Azure
-    embedding-path: /openai/v1/embeddings
 
   eventgrid:
     endpoint: ${EVENTGRID_TOPIC_ENDPOINT}

@@ -1,4 +1,4 @@
-package com.rag.api.settings.exceptions.subscription;
+package com.rag.ingestion.settings.exceptions.subscription;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

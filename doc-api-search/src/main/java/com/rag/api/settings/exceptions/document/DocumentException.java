@@ -1,25 +1,19 @@
 package com.rag.api.settings.exceptions.document;
 
-import lombok.AllArgsConstructor;
+import com.rag.api.settings.BusinessErrorCodes;
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
 
 @Getter
 public class DocumentException extends RuntimeException {
-    private final HttpStatus status;
-    private final String title;
-    private Throwable throwable;
+    private final BusinessErrorCodes errorCode;
 
-    public DocumentException(String title, String message, HttpStatus status) {
+    public DocumentException(BusinessErrorCodes errorCode, String message) {
         super(message);
-        this.status = status;
-        this.title = title;
+        this.errorCode = errorCode;
     }
 
-    public DocumentException(String title, String message, Throwable throwable, HttpStatus status) {
-        super(message);
-        this.status = status;
-        this.title = title;
-        this.throwable = throwable;
+    public DocumentException(BusinessErrorCodes errorCode, String message, Throwable throwable) {
+        super(message, throwable);
+        this.errorCode = errorCode;
     }
 }

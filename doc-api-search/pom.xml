@@ -20,22 +20,15 @@
     <properties>
         <java.version>21</java.version>
         <azure.sdk.version>1.3.9</azure.sdk.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
     </properties>
 
-    <dependencyManagement>
-        <dependencies>
-            <!-- Sets the versions of the Azure libraries -->
-            <dependency>
-                <groupId>com.azure</groupId>
-                <artifactId>azure-sdk-bom</artifactId>
-                <version>${azure.sdk.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
+        <!-- Calls the OpenAI models: embeddings now, answers later -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
         <!-- REST endpoints and the web server -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -85,6 +78,25 @@
         </dependency>
     </dependencies>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.azure</groupId>
+                <artifactId>azure-sdk-bom</artifactId>
+                <version>${azure.sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <build>
         <finalName>doc-api-search</finalName>
         <plugins>
@@ -105,6 +117,33 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- Deploys the app to Azure Container Apps -->
+            <plugin>
+                <groupId>com.microsoft.azure</groupId>
+                <artifactId>azure-container-apps-maven-plugin</artifactId>
+                <version>0.1.0</version>
+                <configuration>
+                    <subscriptionId>your-subscription-id</subscriptionId>
+                    <resourceGroup>your-resource-group</resourceGroup>
+                    <appEnvironmentName>your-app-environment-name</appEnvironmentName>
+                    <region>your-region</region>
+                    <appName/>
+                    <containers>
+                        <container>
+                            <type>code</type>
+                            <directory>${project.basedir}</directory>
+                        </container>
+                    </containers>
+                    <ingress>
+                        <external>true</external>
+                        <targetPort>8080</targetPort>
+                    </ingress>
+                    <scale>
+                        <minReplicas>0</minReplicas>
+                        <maxReplicas>10</maxReplicas>
+                    </scale>
+                </configuration>
             </plugin>
         </plugins>
     </build>

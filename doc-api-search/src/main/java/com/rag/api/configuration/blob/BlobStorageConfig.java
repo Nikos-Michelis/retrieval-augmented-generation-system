@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class BlobStorageConfig {
 
-    /** The connection string is only for Azurite; Azure uses the endpoint and the credential. */
     @Bean
     public BlobServiceClient blobServiceClient(
             @Value("${azure.storage.endpoint}") String endpoint,
@@ -30,13 +29,8 @@ public class BlobStorageConfig {
     @Bean
     public BlobContainerClient documentContainer(
             BlobServiceClient serviceClient,
-            @Value("${azure.storage.connection-string}") String connectionString,
             @Value("${azure.storage.container}") String container
     ) {
-        BlobContainerClient client = serviceClient.getBlobContainerClient(container);
-        if (!connectionString.isBlank()) {
-            client.createIfNotExists();
-        }
-        return client;
+        return serviceClient.getBlobContainerClient(container);
     }
 }

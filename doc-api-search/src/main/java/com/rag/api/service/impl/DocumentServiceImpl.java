@@ -1,5 +1,6 @@
 package com.rag.api.service.impl;
 
+import com.rag.api.service.BlobCrudService;
 import com.rag.api.service.DocumentService;
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,30 +14,32 @@ import java.util.UUID;
 import com.rag.api.model.Document;
 import com.rag.api.model.DocumentStatus;
 import com.rag.api.repository.DocumentSourceRepository;
-import com.rag.api.settings.exceptions.document.InvalidDocumentException;
-import com.rag.api.storage.DocumentStorage;
+import com.rag.api.settings.exceptions.document.DocumentStorageException;
+import com.rag.api.settings.exceptions.document.DocumentValidationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@Slf4j
 public class DocumentServiceImpl implements DocumentService {
 
     private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
     private final DocumentSourceRepository documentSourceRepository;
-    private final DocumentStorage storage;
+    private final BlobCrudService blobCrudService;
 
-    public DocumentServiceImpl(DocumentSourceRepository documentSourceRepository, DocumentStorage storage) {
+    public DocumentServiceImpl(DocumentSourceRepository documentSourceRepository, BlobCrudService blobCrudService) {
         this.documentSourceRepository = documentSourceRepository;
-        this.storage = storage;
+        this.blobCrudService = blobCrudService;
     }
 
     @Override
     public Document upload(MultipartFile file) {
 
-        if (file.isEmpty() || !(file.getSize() > 0)) throw new InvalidDocumentException("The document size should be greater than 0");
+        if (file.isEmpty() || !(file.getSize() > 0)) throw new DocumentValidationException("The document size should be greater than 0");
 
         try {
             requirePdf(file);
@@ -48,12 +51,13 @@ public class DocumentServiceImpl implements DocumentService {
         }
     }
 
-    private void store(UUID id, MultipartFile file) throws IOException {
+    private void store(UUID id, MultipartFile file) {
         try {
-            storage.save(id, file);
+            blobCrudService.upload(id, file);
         } catch (IOException | RuntimeException e) {
+            log.error("Could not store document {}", id, e);
             documentSourceRepository.updateStatus(id, DocumentStatus.FAILED);
-            throw e;
+            throw new DocumentStorageException("The document could not be saved. Please try again later.", e);
         }
     }
 
@@ -70,7 +74,7 @@ public class DocumentServiceImpl implements DocumentService {
     private static void requirePdf(MultipartFile file) throws IOException {
         try (InputStream content = file.getInputStream()) {
             if (!Arrays.equals(content.readNBytes(PDF_SIGNATURE.length), PDF_SIGNATURE)) {
-                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "The file is not a PDF");
+                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "This file type is not supported.");
             }
         }
     }

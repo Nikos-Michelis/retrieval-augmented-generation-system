@@ -6,8 +6,9 @@ import com.azure.messaging.servicebus.ServiceBusReceivedMessageContext;
 import com.azure.messaging.servicebus.models.DeadLetterOptions;
 import com.azure.spring.messaging.servicebus.implementation.core.annotation.ServiceBusListener;
 import com.azure.spring.messaging.servicebus.support.ServiceBusMessageHeaders;
+import com.rag.ingestion.model.DocumentTypes;
 import com.rag.ingestion.service.DocumentProcessor;
-import com.rag.ingestion.settings.exceptions.UnprocessableDocumentException;
+import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.Header;
@@ -27,20 +28,22 @@ public class DocumentMessageHandler {
     @ServiceBusListener(destination = "${azure.servicebus.queue}", concurrency = "1")
     public void onMessage(
             ServiceBusReceivedMessage message,
-            @Header(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT) ServiceBusReceivedMessageContext context
+            @Header(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT)
+            ServiceBusReceivedMessageContext context
     ) {
-        Optional<UUID> documentId = getDocumentId(message);
-        if (documentId.isEmpty()) {
+        Optional<BlobName> blobName = getBlobName(message);
+        if (blobName.isEmpty()) {
             context.deadLetter(new DeadLetterOptions().setDeadLetterReason("UnreadableMessage"));
             return;
         }
 
-        UUID id = documentId.get();
+        UUID id = blobName.get().id();
 
         try {
-            processor.process(id);
+            processor.process(id, blobName.get().type());
             context.complete();
-        } catch (UnprocessableDocumentException e) {
+        } catch (DocumentUnprocessableException e) {
+            log.warn("Document {} cannot be processed", id, e);
             processor.onFailed(id);
             context.complete();
         } catch (RuntimeException e) {
@@ -52,19 +55,23 @@ public class DocumentMessageHandler {
         }
     }
 
-    private Optional<UUID> getDocumentId(ServiceBusReceivedMessage message) {
+    private Optional<BlobName> getBlobName(ServiceBusReceivedMessage message) {
         try {
-            return Optional.of(buildDocumentId(message));
+            return Optional.of(parseBlobName(message));
         } catch (RuntimeException e) {
             log.error("Unreadable message {}", message.getMessageId(), e);
             return Optional.empty();
         }
     }
 
-    /** Subject: /blobServices/default/containers/documents/blobs/{buildDocumentId}.pdf */
-    private static UUID buildDocumentId(ServiceBusReceivedMessage message) {
+    /** Subject: /blobServices/default/containers/documents/blobs/{documentId}{extension} */
+    private static BlobName parseBlobName(ServiceBusReceivedMessage message) {
         String subject = EventGridEvent.fromString(message.getBody().toString()).getFirst().getSubject();
         String file = subject.substring(subject.lastIndexOf('/') + 1);
-        return UUID.fromString(file.replace(".pdf", ""));
+        int dot = file.lastIndexOf('.');
+        return new BlobName(UUID.fromString(file.substring(0, dot)), DocumentTypes.fromExtension(file.substring(dot)));
+    }
+
+    private record BlobName(UUID id, DocumentTypes type) {
     }
 }

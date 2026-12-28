@@ -1,10 +1,9 @@
 package com.rag.ingestion.service.impl;
 
-import com.azure.core.util.Context;
 import com.azure.storage.blob.BlobClient;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.models.BlobHttpHeaders;
-import com.azure.storage.blob.options.BlobParallelUploadOptions;
+import com.rag.ingestion.model.DocumentTypes;
 import com.rag.ingestion.model.FileInfo;
 import com.rag.ingestion.service.BlobCrudService;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.UUID;
 
 @Service
@@ -44,7 +42,8 @@ public class BlobCrudServiceImpl implements BlobCrudService {
         return new FileInfo(blobName, originalName, file.getSize(), blobClient.getBlobUrl());    }
 
     @Override
-    public byte[] download(String name) {
+    public byte[] download(UUID documentId, DocumentTypes type) {
+        String name = documentId + type.getExtension();
         log.info("Downloading blob: {}", name);
 
         BlobClient blobClient = containerClient.getBlobClient(name);
