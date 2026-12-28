@@ -17,15 +17,15 @@ public class PdfChunker {
     private static final int SIZE = 2000;      // characters
     private static final int OVERLAP = 200;
 
-    public List<Chunk> split(byte[] pdf) {
+    public List<Chunk> splitIntoOverlappingChunks(byte[] pdf) {
         try (PDDocument document = Loader.loadPDF(pdf)) {
-            return split(PdfLineExtractor.extract(document));
+            return splitByPageAndHeading(PdfLineExtractor.extract(document));
         } catch (IOException e) {
             throw new UnprocessableDocumentException("Cannot read the PDF", e);
         }
     }
 
-    private static List<Chunk> split(List<Line> lines) {
+    private static List<Chunk> splitByPageAndHeading(List<Line> lines) {
         List<Chunk> chunks = new ArrayList<>();
         StringBuilder text = new StringBuilder();
         String section = null;
@@ -35,7 +35,7 @@ public class PdfChunker {
             boolean afterHeading = previous != null && previous.heading();
             boolean newPage = previous != null && previous.page() != line.page();
             if (newPage || line.heading() && !afterHeading) {
-                addChunks(chunks, previous, section, text);
+                addOverlappingChunks(chunks, previous, section, text);
             }
             if (line.heading()) {
                 section = line.text();
@@ -43,11 +43,11 @@ public class PdfChunker {
             text.append(line.text()).append(' ');
             previous = line;
         }
-        addChunks(chunks, previous, section, text);
+        addOverlappingChunks(chunks, previous, section, text);
         return chunks;
     }
 
-    private static void addChunks(List<Chunk> chunks, Line last, String section, StringBuilder buffer) {
+    private static void addOverlappingChunks(List<Chunk> chunks, Line last, String section, StringBuilder buffer) {
         String text = buffer.toString().strip();
         buffer.setLength(0);
         int start = 0;

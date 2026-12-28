@@ -44,7 +44,7 @@ public class DocumentProcessorImpl implements DocumentProcessor {
         documentPersistenceService.updateStatus(id, DocumentStatus.PROCESSING);
 
         byte[] pdf = blobCrudService.download(id + ".pdf");
-        List<Chunk> chunks = pdfChunker.split(pdf);
+        List<Chunk> chunks = pdfChunker.splitIntoOverlappingChunks(pdf);
         if (chunks.isEmpty()) {
             throw new UnprocessableDocumentException("No text in document " + id);
         }

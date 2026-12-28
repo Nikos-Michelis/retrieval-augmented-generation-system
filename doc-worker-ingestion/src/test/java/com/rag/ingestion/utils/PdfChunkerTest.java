@@ -25,7 +25,7 @@ class PdfChunkerTest {
     void keepsThePageOfEachChunk() throws IOException {
         byte[] pdf = pdf(List.of("Remote work is limited to two days"), List.of("Laptops are provided"));
 
-        assertThat(chunker.split(pdf)).containsExactly(
+        assertThat(chunker.splitIntoOverlappingChunks(pdf)).containsExactly(
                 new Chunk(1, null, "Remote work is limited to two days"),
                 new Chunk(2, null, "Laptops are provided"));
     }
@@ -34,7 +34,7 @@ class PdfChunkerTest {
     void startsANewChunkAtEachHeading() throws IOException {
         byte[] pdf = pdf(List.of("# Holidays", "You have 25 days a year", "# Equipment", "The company provides a laptop"));
 
-        assertThat(chunker.split(pdf)).containsExactly(
+        assertThat(chunker.splitIntoOverlappingChunks(pdf)).containsExactly(
                 new Chunk(1, "Holidays", "Holidays You have 25 days a year"),
                 new Chunk(1, "Equipment", "Equipment The company provides a laptop"));
     }
@@ -43,14 +43,14 @@ class PdfChunkerTest {
     void keepsTheSectionOnTheNextPage() throws IOException {
         byte[] pdf = pdf(List.of("# Holidays", "You have 25 days a year"), List.of("Ask your manager first"));
 
-        assertThat(chunker.split(pdf)).containsExactly(
+        assertThat(chunker.splitIntoOverlappingChunks(pdf)).containsExactly(
                 new Chunk(1, "Holidays", "Holidays You have 25 days a year"),
                 new Chunk(2, "Holidays", "Ask your manager first"));
     }
 
     @Test
     void splitsALongPageIntoOverlappingChunks() throws IOException {
-        List<Chunk> chunks = chunker.split(pdf(Collections.nCopies(60, "Employees agree on the days with their manager in advance")));
+        List<Chunk> chunks = chunker.splitIntoOverlappingChunks(pdf(Collections.nCopies(60, "Employees agree on the days with their manager in advance")));
 
         assertThat(chunks).hasSizeGreaterThan(1);
         assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.content()).hasSizeLessThanOrEqualTo(2000));
@@ -60,12 +60,12 @@ class PdfChunkerTest {
 
     @Test
     void returnsNothingForAPageWithoutText() throws IOException {
-        assertThat(chunker.split(pdf(List.of()))).isEmpty();
+        assertThat(chunker.splitIntoOverlappingChunks(pdf(List.of()))).isEmpty();
     }
 
     @Test
     void rejectsABrokenPdf() {
-        assertThatThrownBy(() -> chunker.split("%PDF-broken".getBytes()))
+        assertThatThrownBy(() -> chunker.splitIntoOverlappingChunks("%PDF-broken".getBytes()))
                 .isInstanceOf(UnprocessableDocumentException.class);
     }
 

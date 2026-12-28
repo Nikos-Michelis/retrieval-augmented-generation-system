@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 @Configuration(proxyBeanMethods = false)
@@ -16,15 +17,15 @@ public class OpenAiConfig {
     private static final TokenRequestContext SCOPE =
             new TokenRequestContext().addScopes("https://ai.azure.com/.default");
 
-    /** The key is only for the OpenAI API in development; Azure uses the credential. */
     @Bean
     public RestClient openAiRestClient(
             @Value("${azure.openai.endpoint}") String endpoint,
             @Value("${azure.openai.api-key}") String apiKey,
             TokenCredential credential
     ) {
-        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory();
-        requests.setReadTimeout(Duration.ofSeconds(60));
+        HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
+        requests.setReadTimeout(Duration.ofSeconds(5));
 
         return RestClient.builder()
                 .baseUrl(endpoint)

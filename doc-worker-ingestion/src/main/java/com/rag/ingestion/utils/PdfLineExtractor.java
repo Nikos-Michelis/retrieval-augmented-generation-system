@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads the PDF line by line and marks the headings. A PDF has no headings of its own: this is a guess from the font. */
 class PdfLineExtractor extends PDFTextStripper {
 
     private static final int MAX_HEADING_LENGTH = 120;

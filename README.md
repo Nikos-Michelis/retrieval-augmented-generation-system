@@ -98,6 +98,72 @@ The users are employees, so they sign in with the work account they already have
 
 Roles: a *Reader* asks questions, and an *Uploader* can also upload.
 
+## Sequence diagrams
+
+The architecture diagram shows which services exist. These diagrams show the order in which they talk to each other. Read them from top to bottom.
+
+| In the diagram | Meaning |
+|---|---|
+| Solid arrow | A request, a message or an event |
+| Dashed arrow | The response |
+| `alt` | Only one of the parts happens |
+| `opt` | Happens only if the condition is true |
+| `loop` | Repeats |
+| `break` | Stops the flow here |
+
+The editable `.drawio` files are in [docs/architecture/sequence-flow](docs/architecture/sequence-flow).
+
+### Upload and status polling
+
+![Sequence diagram: document upload and status polling](docs/architecture/sequence-flow/sd-upload-polling-v1.0.0.png)
+
+1. The browser sends the PDF to `POST /api/documents`, and the API checks it. An empty file gets `400`, and a file that is not a PDF gets `415`.
+2. For a valid file, the API saves a record as `PENDING`, stores the PDF and returns `202 Accepted`. The `Location` header holds the address for checking the status.
+3. Storing the file raises `BlobCreated`. The event reaches the worker through the messaging middleware, which is Event Grid and the Service Bus queue. The API never calls the worker directly.
+4. The worker sets the status to `PROCESSING`, downloads the PDF and splits it into chunks.
+5. If there is text, the worker gets the embeddings, saves the chunks together with the status `READY`, and publishes `DocumentReady`. If the PDF is damaged or has no text, it saves `FAILED` and publishes `DocumentFailed`.
+6. The worker completes the message last. If it crashes before that, the message is delivered again.
+7. Meanwhile, the browser calls `GET /api/documents/{id}` every 2 seconds. It stops at `READY` or `FAILED`, or after 5 minutes.
+
+The worker and the browser run at the same time, so the polling can start before or after the worker does.
+
+### Email notification
+
+![Sequence diagram: email notification when a document is finished](docs/architecture/sequence-flow/sd-notification-v1.0.0.drawio.png)
+
+1. The worker publishes `DocumentReady` or `DocumentFailed`. The reconciler can also publish `DocumentFailed`.
+2. Event Grid sends the event to the notification function.
+3. The function loads the matching template from Blob Storage, `document-ready.html` or `document-failed.html`, and fills it in.
+4. It sends the email through the email service and returns `200` to Event Grid.
+
+If the function fails, Event Grid sends the same event again later. The status of the document does not change.
+
+### Reconciliation of stuck documents
+
+![Sequence diagram: reconciliation of stuck documents](docs/architecture/sequence-flow/sd-reconciliation-v1.0.0.drawio.png)
+
+1. A timer starts the reconciler every 10 minutes.
+2. One SQL statement marks the stuck documents as `FAILED` and returns them. Stuck means not finished 1 hour after the upload.
+3. The reconciler publishes one `DocumentFailed` event for each document, and the email notification flow above takes over. If nothing was stuck, it publishes nothing.
+
+Without this step, a document whose message was lost would stay unfinished forever, and the user would never know.
+
+### Question and answer (planned)
+
+![Sequence diagram: question and answer with cache](docs/architecture/sequence-flow/search-flow-v1.0.0.drawio.png)
+
+This is the target design. Today, `GET /api/search?q=...` does the validation, the embedding and the hybrid search, and returns the passages. `POST /api/questions`, the cache and the AI model are not built yet.
+
+1. The browser sends the question. If it is empty or longer than 500 characters, the API returns `400` and stops.
+2. The embeddings model turns the question into a vector.
+3. The API looks in Redis for a similar question that was already answered. If there is one, it returns the saved answer and skips the search and the AI model.
+4. Otherwise, hybrid search in PostgreSQL finds the best chunks, and the AI model writes an answer from them.
+5. The API saves the answer in Redis with an expiry time, and returns it with its sources.
+
+If embeddings are not configured, the search uses keywords only, and nothing is saved in the cache.
+
+In this diagram the cache lookup comes after the embedding, because it searches by meaning. In the question flow above it comes before (Q1.1), because it looks for the same words. The choice between the two is still open.
+
 ## When something fails
 
 | Problem | What happens |

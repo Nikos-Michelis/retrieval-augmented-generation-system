@@ -1,6 +1,5 @@
 package com.rag.api.service.impl;
 
-import com.rag.api.exceptions.UnprocessableDocumentException;
 import com.rag.api.service.DocumentService;
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,6 +13,7 @@ import java.util.UUID;
 import com.rag.api.model.Document;
 import com.rag.api.model.DocumentStatus;
 import com.rag.api.repository.DocumentSourceRepository;
+import com.rag.api.settings.exceptions.document.InvalidDocumentException;
 import com.rag.api.storage.DocumentStorage;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,7 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     public Document upload(MultipartFile file) {
 
-        if (file.isEmpty() || !(file.getSize() > 0)) throw new UnprocessableDocumentException("Invalid document: The document size should be greater than 0");
+        if (file.isEmpty() || !(file.getSize() > 0)) throw new InvalidDocumentException("The document size should be greater than 0");
 
         try {
             requirePdf(file);

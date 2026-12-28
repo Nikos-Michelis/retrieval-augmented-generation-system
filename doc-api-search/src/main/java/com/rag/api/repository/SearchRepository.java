@@ -2,6 +2,7 @@ package com.rag.api.repository;
 
 import com.rag.api.model.Document;
 import com.rag.api.model.SearchHit;
+import jakarta.annotation.Nullable;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.Repository;
 
@@ -10,9 +11,12 @@ import java.util.UUID;
 
 public interface SearchRepository extends Repository<Document, UUID> {
 
-    /** @param embedding null means keywords only */
-    default List<SearchHit> search(String question, List<Float> embedding) {
-        return hybridSearch(question, embedding == null ? null : embedding.toString());   // "[0.1, 0.2]" is pgvector's format
+    default List<SearchHit> hybridSearch(String question, List<Float> embedding) {
+        return search(question, embedding.toString());
+    }
+
+    default List<SearchHit> fullTextSearch(String question) {
+        return search(question, null);
     }
 
     /**
@@ -57,5 +61,5 @@ public interface SearchRepository extends Repository<Document, UUID> {
             JOIN document_source d ON d.id = c.document_id
             ORDER BY best.score DESC, best.id
             """)
-    List<SearchHit> hybridSearch(String question, String embedding);
+    List<SearchHit> search(String question, @Nullable String embedding);
 }
