@@ -37,11 +37,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/actuator/health",
+              "raw": "{{baseUrl}}/api/v1/actuator/health",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "api",
+                "v1",
                 "actuator",
                 "health"
               ]
@@ -76,12 +78,13 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents",
+              "raw": "{{baseUrl}}/api/v1/documents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents"
               ]
             },
@@ -120,12 +123,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+              "raw": "{{baseUrl}}/api/v1/documents/{{documentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents",
                 "{{documentId}}"
               ]
@@ -152,12 +156,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents",
+              "raw": "{{baseUrl}}/api/v1/documents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents"
               ]
             },
@@ -171,7 +176,7 @@
       "name": "Search",
       "item": [
         {
-          "name": "Search",
+          "name": "Find passages",
           "event": [
             {
               "listen": "test",
@@ -188,13 +193,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/search?q=remote work",
+              "raw": "{{baseUrl}}/api/v1/search/passages?q=remote work",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "search"
+                "v1",
+                "search",
+                "passages"
               ],
               "query": [
                 {
@@ -204,6 +211,54 @@
               ]
             },
             "description": "Empty until the worker has processed a document. Without OPENAI_ENDPOINT it matches words only."
+          },
+          "response": []
+        },
+        {
+          "name": "Answer a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('It has an answer, sources and passages', () => pm.expect(body).to.include.all.keys('answer', 'sources', 'passages'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "answers"
+              ]
+            },
+            "description": "Runs the search, then the AI model writes an answer from the passages. Every call to the real model costs money.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"How many days a week can I work from home?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
           "response": []
         }
@@ -229,12 +284,13 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents",
+              "raw": "{{baseUrl}}/api/v1/documents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents"
               ]
             },
@@ -269,12 +325,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents/00000000-0000-0000-0000-000000000000",
+              "raw": "{{baseUrl}}/api/v1/documents/00000000-0000-0000-0000-000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents",
                 "00000000-0000-0000-0000-000000000000"
               ]
@@ -300,12 +357,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/documents/abc",
+              "raw": "{{baseUrl}}/api/v1/documents/abc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
+                "v1",
                 "documents",
                 "abc"
               ]
@@ -331,13 +389,15 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/search?q=",
+              "raw": "{{baseUrl}}/api/v1/search/passages?q=",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "search"
+                "v1",
+                "search",
+                "passages"
               ],
               "query": [
                 {

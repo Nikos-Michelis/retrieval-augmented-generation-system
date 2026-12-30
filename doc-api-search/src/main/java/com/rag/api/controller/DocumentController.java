@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.rag.api.model.Document;
-import com.rag.api.model.UploadAccepted;
+import com.rag.api.dto.UploadResponse;
 import com.rag.api.service.DocumentService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/documents")
+@RequestMapping("/documents")
 public class DocumentController {
 
     private final DocumentService service;
@@ -28,11 +28,11 @@ public class DocumentController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UploadAccepted> upload(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<UploadResponse> upload(@RequestParam("file") MultipartFile file) {
         Document document = service.upload(file);
         return ResponseEntity.accepted()
-                .location(URI.create("/api/documents/" + document.id()))
-                .body(new UploadAccepted(document.id(), document.fileName(), document.status()));
+                .location(URI.create("/api/v1/documents/" + document.id()))
+                .body(new UploadResponse(document.id(), document.fileName(), document.status()));
     }
 
     @GetMapping

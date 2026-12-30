@@ -117,13 +117,13 @@ The editable `.drawio` files are in [docs/architecture/sequence-flow](docs/archi
 
 ![Sequence diagram: document upload and status polling](docs/architecture/sequence-flow/sd-upload-polling-v1.0.0.png)
 
-1. The browser sends the PDF to `POST /api/documents`, and the API checks it. An empty file gets `400`, and a file that is not a PDF gets `415`.
+1. The browser sends the PDF to `POST /api/v1/documents`, and the API checks it. An empty file gets `400`, and a file that is not a PDF gets `415`.
 2. For a valid file, the API saves a record as `PENDING`, stores the PDF and returns `202 Accepted`. The `Location` header holds the address for checking the status.
 3. Storing the file raises `BlobCreated`. The event reaches the worker through the messaging middleware, which is Event Grid and the Service Bus queue. The API never calls the worker directly.
 4. The worker sets the status to `PROCESSING`, downloads the PDF and splits it into chunks.
 5. If there is text, the worker gets the embeddings, saves the chunks together with the status `READY`, and publishes `DocumentReady`. If the PDF is damaged or has no text, it saves `FAILED` and publishes `DocumentFailed`.
 6. The worker completes the message last. If it crashes before that, the message is delivered again.
-7. Meanwhile, the browser calls `GET /api/documents/{id}` every 2 seconds. It stops at `READY` or `FAILED`, or after 5 minutes.
+7. Meanwhile, the browser calls `GET /api/v1/documents/{id}` every 2 seconds. It stops at `READY` or `FAILED`, or after 5 minutes.
 
 The worker and the browser run at the same time, so the polling can start before or after the worker does.
 
@@ -152,7 +152,7 @@ Without this step, a document whose message was lost would stay unfinished forev
 
 ![Sequence diagram: question and answer with cache](docs/architecture/sequence-flow/search-flow-v1.0.0.drawio.png)
 
-This is the target design. Today, `GET /api/search?q=...` does the validation, the embedding and the hybrid search, and returns the passages. `POST /api/questions`, the cache and the AI model are not built yet.
+This is the target design. Today, `GET /api/v1/search/passages?q=...` does the validation, the embedding and the hybrid search, and returns the passages. `POST /api/v1/search/answers` also sends them to the AI model for an answer. The cache is not built yet.
 
 1. The browser sends the question. If it is empty or longer than 500 characters, the API returns `400` and stops.
 2. The embeddings model turns the question into a vector.

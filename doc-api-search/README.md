@@ -2,15 +2,16 @@
 
 | Request | Answer |
 |---|---|
-| `POST /api/documents` (multipart, field `file`) | 202, the PDF is in Blob Storage and waits for the worker |
-| `GET /api/documents`, `GET /api/documents/{id}` | Status: PENDING, PROCESSING, READY, FAILED |
-| `GET /api/search?q=...` | The 5 best passages, with file, page and section |
+| `POST /api/v1/documents` (multipart, field `file`) | 202, the PDF is in Blob Storage and waits for the worker |
+| `GET /api/v1/documents`, `GET /api/v1/documents/{id}` | Status: PENDING, PROCESSING, READY, FAILED |
+| `GET /api/v1/search/passages?q=...` | The 5 best passages, with file, page and section |
+| `POST /api/v1/search/answers` (JSON, field `question`) | An answer from the AI model, with its sources and the passages |
 
 ## Run it
 
     docker compose up --build
-    curl -i -F "file=@book.pdf" localhost:8080/api/documents
-    curl localhost:8080/api/documents
+    curl -i -F "file=@book.pdf" localhost:8080/api/v1/documents
+    curl localhost:8080/api/v1/documents
 
 Documents stay `PENDING` and search returns `[]` until the worker exists.
 Without `OPENAI_ENDPOINT`, search uses keywords only.
