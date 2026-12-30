@@ -1,0 +1,7 @@
+#!/bin/bash
+# Fast checks only: types and lint. Build, knip and full e2e run in CI.
+# /scaffold rewrites this for a monorepo so it runs each app's checks.
+set -e
+cd "$(dirname "$0")"
+npx --no-install tsc -b
+npx --no-install eslint . --max-warnings=0
