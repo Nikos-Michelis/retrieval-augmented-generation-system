@@ -2,23 +2,30 @@ package com.rag.api.controller;
 
 import java.util.List;
 
+import com.rag.api.dto.InferenceResponse;
+import com.rag.api.dto.ModelQuestion;
 import com.rag.api.model.SearchHit;
+import com.rag.api.service.AnswerService;
 import com.rag.api.service.SearchService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequiredArgsConstructor
+@RequestMapping("/search")
 public class SearchController {
 
-    private final SearchService service;
+    private final SearchService searchService;
+    private final AnswerService answerService;
 
-    public SearchController(SearchService service) {
-        this.service = service;
+    @GetMapping("/passages")
+    public List<SearchHit> findPassages(@RequestParam("q") String question) {
+        return searchService.search(question);
     }
 
-    @GetMapping("/api/search")
-    public List<SearchHit> search(@RequestParam("q") String question) {
-        return service.search(question);
+    @PostMapping("/answers")
+    public InferenceResponse createAnswer(@Valid @RequestBody ModelQuestion request) {
+        return answerService.answer(request.question());
     }
 }

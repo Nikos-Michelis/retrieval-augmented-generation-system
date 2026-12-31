@@ -15,12 +15,21 @@ spring:
       enabled: true
   ai:
     openai:
+      chat:
+        model: ${OPENAI_CHAT_DEPLOYMENT:gpt-6-luna}
+        reasoning-effort: low
+        max-completion-tokens: 1500
+        timeout: 20s
+        max-retries: 0
       embedding:
         model: ${OPENAI_EMBEDDING_DEPLOYMENT:text-embedding-3-small}
         timeout: 5s
         max-retries: 0
 
 server:
+  port: 8080
+  servlet:
+      context-path: /api/v1/
   tomcat:
     max-swallow-size: 100MB
 
