@@ -20,7 +20,8 @@ export function UserMenu({ user }: { user: AuthUser }) {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" aria-label="Open user menu">
+            <SidebarMenuButton size="lg">
+              <span className="sr-only">Open user menu</span>
               <UserAvatar name={user.name} />
               <span className="truncate font-medium">{user.name}</span>
               <EllipsisVerticalIcon className="ml-auto" />

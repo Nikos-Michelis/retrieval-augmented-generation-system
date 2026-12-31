@@ -13,6 +13,7 @@ export function RangeFilter({ value, onChange }: Props) {
       variant="outline"
       size="sm"
       aria-label="Period"
+      className="max-w-full"
       value={value}
       onValueChange={(next) => {
         const range = RANGES.find((option) => option === next)
@@ -20,7 +21,7 @@ export function RangeFilter({ value, onChange }: Props) {
       }}
     >
       {RANGES.map((range) => (
-        <ToggleGroupItem key={range} value={range}>
+        <ToggleGroupItem key={range} value={range} className="shrink whitespace-normal max-sm:px-2">
           {LABELS[range]}
         </ToggleGroupItem>
       ))}

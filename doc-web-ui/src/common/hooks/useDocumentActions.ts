@@ -10,6 +10,7 @@ import { useDocumentChanges } from './useDocumentChanges'
 export type DocumentAction = {
   label: string
   Icon: LucideIcon
+  isDelete?: boolean
   /** Why the action cannot be used now. */
   disabledReason: string | null
   run: () => void
@@ -56,6 +57,7 @@ export function useDocumentActions({ id, status }: Document) {
   actions.push({
     label: 'Delete',
     Icon: Trash2Icon,
+    isDelete: true,
     disabledReason: canChangeDocuments ? null : 'The API cannot delete a document yet.',
     run: () => remove.changeOpen(true),
   })

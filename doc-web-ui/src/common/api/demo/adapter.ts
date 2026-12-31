@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import type { Notification } from '../notifications'
-import { GENERAL, type Project, type ProjectTarget } from '../projects'
-import { answerTo, documents, notifications, projects } from './data'
+import { GENERAL, type NewProject, type Project, type ProjectTarget } from '../projects'
+import { answerTo, departments, documents, notifications, OWNER_ID, projects } from './data'
 
 const DELAY_MS = 600
 const PROCESSING_STEP_MS = 4000
@@ -33,8 +33,23 @@ function startProcessing(id: string): void {
   }, 2 * PROCESSING_STEP_MS)
 }
 
-function addProject(name: string, description = ''): Project {
-  const project = { id: crypto.randomUUID(), name, description, questions: [] }
+function addProject({ name, description = '', classification, departmentId }: NewProject): Project {
+  const department = departments.find(({ uuid }) => uuid === departmentId)
+  const now = new Date().toISOString()
+  const project: Project = {
+    uuid: crypto.randomUUID(),
+    name,
+    description,
+    ownerId: OWNER_ID,
+    department: department ? { uuid: department.uuid, name: department.name } : null,
+    classification,
+    status: 'ACTIVE',
+    startAt: now,
+    endAt: null,
+    createdAt: now,
+    updatedAt: now,
+    questions: [],
+  }
   projects.push(project)
   return project
 }
@@ -44,7 +59,7 @@ function listNotifications(): Notification[] {
   return notifications.flatMap((notification) => {
     const document = documents.find(({ id }) => id === notification.documentId)
     if (!document) return []
-    const projectName = projects.find(({ id }) => id === document.projectId)?.name ?? GENERAL.name
+    const projectName = projects.find(({ uuid }) => uuid === document.projectId)?.name ?? GENERAL.name
     return [{ ...notification, fileName: document.fileName, projectName }]
   })
 }
@@ -64,7 +79,7 @@ function change(method: string | undefined, url: string | undefined, body: unkno
   }
   if (method === 'patch' && !action) {
     const target: ProjectTarget = JSON.parse(String(body))
-    update(id, { projectId: 'newProject' in target ? addProject(target.newProject).id : target.projectId })
+    update(id, { projectId: 'newProject' in target ? addProject(target.newProject).uuid : target.projectId })
     return null
   }
   return undefined
@@ -74,10 +89,10 @@ function respond(config: InternalAxiosRequestConfig): unknown {
   switch (`${config.method} ${config.url}`) {
     case 'get /projects':
       return [...projects]
-    case 'post /projects': {
-      const { name, description }: Project = JSON.parse(String(config.data))
-      return addProject(name, description)
-    }
+    case 'post /projects':
+      return addProject(JSON.parse(String(config.data)))
+    case 'get /departments':
+      return departments
     case 'get /notifications':
       return listNotifications()
     case 'get /documents':
@@ -87,6 +102,7 @@ function respond(config: InternalAxiosRequestConfig): unknown {
       const file = config.data.get('file')
       const newProject = config.data.get('newProject')
       const projectId = config.data.get('projectId')
+      const departmentId = config.data.get('departmentId')
       if (!(file instanceof File)) return undefined
       const id = crypto.randomUUID()
       documents.unshift({
@@ -95,7 +111,13 @@ function respond(config: InternalAxiosRequestConfig): unknown {
         sizeBytes: file.size,
         status: 'PENDING',
         createdAt: new Date().toISOString(),
-        projectId: newProject ? addProject(String(newProject)).id : projectId && String(projectId),
+        projectId: newProject
+          ? addProject({
+              name: String(newProject),
+              classification: config.data.get('classification') === 'CONFIDENTIAL' ? 'CONFIDENTIAL' : 'INTERNAL',
+              departmentId: departmentId && String(departmentId),
+            }).uuid
+          : projectId && String(projectId),
       })
       startProcessing(id)
       return { id, filename: file.name, status: 'PENDING' }

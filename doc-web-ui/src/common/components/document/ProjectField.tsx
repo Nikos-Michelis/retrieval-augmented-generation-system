@@ -1,11 +1,12 @@
-import { GENERAL_ID } from '@/common/api/projects'
+import { GENERAL_ID, MAX_PROJECT_NAME } from '@/common/api/projects'
 import { NEW_PROJECT, type useProjectField } from '@/common/hooks/useProjectField'
+import { ProjectAccessFields } from '../project/ProjectAccessFields'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '../ui/select'
 
 export function ProjectField({ field }: { field: ReturnType<typeof useProjectField> }) {
-  const { projects, choice, setChoice, newName, setNewName } = field
+  const { options, choice, setChoice, newName, setNewName, access } = field
 
   return (
     <>
@@ -16,9 +17,9 @@ export function ProjectField({ field }: { field: ReturnType<typeof useProjectFie
             <SelectValue placeholder="Choose a project" />
           </SelectTrigger>
           <SelectContent>
-            {projects.map(({ id, name }) => (
-              <SelectItem key={id} value={id}>
-                {id === GENERAL_ID ? `${name} (all projects)` : name}
+            {options.map(({ uuid, name }) => (
+              <SelectItem key={uuid} value={uuid}>
+                {uuid === GENERAL_ID ? `${name} (all projects)` : name}
               </SelectItem>
             ))}
             <SelectSeparator />
@@ -27,16 +28,19 @@ export function ProjectField({ field }: { field: ReturnType<typeof useProjectFie
         </Select>
       </div>
       {choice === NEW_PROJECT ? (
-        <div className="grid gap-2">
-          <Label htmlFor="new-project">Name of the new project</Label>
-          <Input
-            id="new-project"
-            maxLength={60}
-            autoComplete="off"
-            value={newName}
-            onChange={(event) => setNewName(event.target.value)}
-          />
-        </div>
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor="new-project">Name of the new project</Label>
+            <Input
+              id="new-project"
+              maxLength={MAX_PROJECT_NAME}
+              autoComplete="off"
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+            />
+          </div>
+          <ProjectAccessFields access={access} />
+        </>
       ) : null}
     </>
   )

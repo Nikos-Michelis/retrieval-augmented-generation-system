@@ -6,7 +6,7 @@ import { isCurrent, MORE_ITEMS, NAV_ITEMS } from '../navItems'
 import { CrumbLink } from './CrumbLink'
 import { CurrentCrumb } from './CurrentCrumb'
 import { DocumentCrumbs } from './DocumentCrumbs'
-import { ProjectTitle } from './ProjectTitle'
+import { ProjectCrumb } from './ProjectCrumb'
 
 /** Where the user is: Home, then the project, then the document. */
 export function HeaderBreadcrumb() {
@@ -18,19 +18,15 @@ export function HeaderBreadcrumb() {
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">
-        {/* On a phone there is no room for it, and the logo in the menu leads there too. */}
-        <CrumbLink to="/" className="max-sm:hidden">
+        {/* On a phone there is no room for it, and the logo in the menu leads there too. A document has less room. */}
+        <CrumbLink to="/" className={documentId ? 'max-lg:hidden' : 'max-sm:hidden'}>
           Home
         </CrumbLink>
-        <ErrorBoundary key={pathname} fallback={<CurrentCrumb>{documentId ? 'Document' : 'Project'}</CurrentCrumb>}>
+        <ErrorBoundary key={pathname} fallback={<CurrentCrumb title={documentId ? 'Document' : 'Project'} />}>
           <Suspense>
             {documentId ? <DocumentCrumbs documentId={documentId} /> : null}
-            {projectId ? (
-              <CurrentCrumb>
-                <ProjectTitle projectId={projectId} />
-              </CurrentCrumb>
-            ) : null}
-            {title ? <CurrentCrumb>{title}</CurrentCrumb> : null}
+            {projectId ? <ProjectCrumb projectId={projectId} /> : null}
+            {title ? <CurrentCrumb title={title} /> : null}
           </Suspense>
         </ErrorBoundary>
       </BreadcrumbList>

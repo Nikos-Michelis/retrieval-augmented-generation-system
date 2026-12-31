@@ -28,8 +28,12 @@ export const documentsQuery = queryOptions({
 export async function uploadDocument(file: File, target?: ProjectTarget): Promise<void> {
   const form = new FormData()
   form.append('file', file)
-  if (target && 'newProject' in target) form.append('newProject', target.newProject)
-  else if (target?.projectId) form.append('projectId', target.projectId)
+  if (target && 'newProject' in target) {
+    const { name, classification, departmentId } = target.newProject
+    form.append('newProject', name)
+    form.append('classification', classification)
+    if (departmentId) form.append('departmentId', departmentId)
+  } else if (target?.projectId) form.append('projectId', target.projectId)
   await apiClient.post('/documents', form)
 }
 

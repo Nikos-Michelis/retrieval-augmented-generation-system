@@ -17,6 +17,7 @@ export function SignInPage() {
 
   return (
     <div className="m-auto flex w-full max-w-md flex-col items-center gap-6 py-12">
+      <title>{`Sign in · ${APP_NAME}`}</title>
       <Link
         to="/"
         aria-label={`${APP_NAME} home page`}

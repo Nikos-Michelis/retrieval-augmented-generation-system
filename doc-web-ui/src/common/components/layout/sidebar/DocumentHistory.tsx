@@ -16,7 +16,7 @@ export function DocumentHistory() {
     <SidebarSection title="Recents">
       {documents.map(({ topic, title, turns }) => (
         <SidebarMenuItem key={topic}>
-          <SidebarMenuButton asChild isActive={pathname === `/documents/${topic}`} className="h-auto">
+          <SidebarMenuButton asChild isActive={pathname === `/documents/${topic}`} className="h-auto touch:h-auto">
             <NavLink to={`/documents/${topic}`} onClick={() => setOpenMobile(false)}>
               <span className="grid min-w-0 gap-0.5">
                 <span className="truncate">{title}</span>

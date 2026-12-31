@@ -1,8 +1,16 @@
 import type { DocumentAction } from '@/common/hooks/useDocumentActions'
+import { cn } from '@/common/utils/cn'
+import { DELETE_TEXT } from '@/common/utils/deleteColors'
 import { Button } from '../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
-export function ActionButton({ action: { label, Icon, disabledReason, run } }: { action: DocumentAction }) {
+type Props = {
+  action: DocumentAction
+  /** On a small screen, a tile with a round icon. */
+  isTile?: boolean
+}
+
+export function ActionButton({ action: { label, Icon, isDelete, disabledReason, run }, isTile }: Props) {
   return (
     <Tooltip open={disabledReason ? undefined : false}>
       <TooltipTrigger asChild>
@@ -11,10 +19,26 @@ export function ActionButton({ action: { label, Icon, disabledReason, run } }: {
           variant="outline"
           size="sm"
           aria-disabled={disabledReason !== null}
-          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className={cn(
+            'aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            isDelete && DELETE_TEXT,
+            isTile &&
+              'lg:px-2.5 max-lg:h-auto! max-lg:min-h-24 max-lg:py-3 max-lg:whitespace-normal max-lg:flex-col max-lg:rounded-2xl max-lg:bg-card max-lg:px-1 max-lg:text-xs max-lg:active:scale-95',
+          )}
           onClick={disabledReason ? undefined : run}
         >
-          <Icon aria-hidden="true" />
+          {isTile ? (
+            <span
+              className={cn(
+                'flex size-10 items-center justify-center rounded-full lg:contents',
+                isDelete ? 'bg-danger/10' : 'bg-accent',
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4 max-lg:size-5" />
+            </span>
+          ) : (
+            <Icon aria-hidden="true" />
+          )}
           {label}
         </Button>
       </TooltipTrigger>

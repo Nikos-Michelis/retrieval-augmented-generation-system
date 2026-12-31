@@ -1,41 +1,23 @@
-import { Button } from '@/common/components/ui/button'
 import { useDocument } from '@/common/hooks/useDocument'
-import { useViewer } from '../hooks/useViewer'
+import { useDocumentView } from '../hooks/useDocumentView'
 import { DocumentChat } from './chat/DocumentChat'
 import { Details } from './details/Details'
+import { ViewBar } from './shared/ViewBar'
 import { Workspace } from './shared/Workspace'
 import { DocumentViewer } from './viewer/DocumentViewer'
 
 export function DocumentWorkspace({ documentId }: { documentId: string }) {
   const document = useDocument(documentId)
-  const { target, open, isInFront, setIsInFront } = useViewer({ documentId, fileName: document.fileName, page: 1 })
+  const { view, setView, target, openSource } = useDocumentView({ documentId, fileName: document.fileName, page: 1 })
 
   return (
     <Workspace
-      isViewerInFront={isInFront}
-      details={<Details document={document} />}
-      chat={
-        <>
-          <div className="flex justify-end border-b p-2 lg:hidden">
-            <Button variant="outline" size="sm" onClick={() => setIsInFront(true)}>
-              Show PDF
-            </Button>
-          </div>
-          <DocumentChat document={document} onOpenSource={open} />
-        </>
-      }
-      viewer={
-        target ? (
-          <DocumentViewer
-            target={target}
-            actions={
-              <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setIsInFront(false)}>
-                Show conversation
-              </Button>
-            }
-          />
-        ) : null
-      }
+      isViewerInFront={view === 'document'}
+      areDetailsInFront={view === 'details'}
+      details={<Details document={document} isInFront={view === 'details'} />}
+      chat={<DocumentChat document={document} onOpenSource={openSource} />}
+      viewer={target ? <DocumentViewer target={target} /> : null}
+      bar={<ViewBar view={view} onChange={setView} />}
     />
   )
 }

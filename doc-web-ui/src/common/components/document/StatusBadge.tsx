@@ -4,9 +4,9 @@ import type { DocumentStatus } from '@/common/api/documents'
 
 const STATUSES = {
   PENDING: { label: 'Pending', Icon: ClockIcon, color: 'text-muted-foreground' },
-  PROCESSING: { label: 'Processing', Icon: LoaderCircleIcon, color: 'text-blue-700 dark:text-blue-400' },
-  READY: { label: 'Ready', Icon: CircleCheckIcon, color: 'text-green-700 dark:text-green-400' },
-  FAILED: { label: 'Failed', Icon: CircleXIcon, color: 'text-red-700 dark:text-red-400' },
+  PROCESSING: { label: 'Processing', Icon: LoaderCircleIcon, color: 'text-info' },
+  READY: { label: 'Ready', Icon: CircleCheckIcon, color: 'text-success' },
+  FAILED: { label: 'Failed', Icon: CircleXIcon, color: 'text-danger' },
 } as const
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {

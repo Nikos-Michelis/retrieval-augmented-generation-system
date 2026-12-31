@@ -1,5 +1,5 @@
 import type { Notification, NotificationKind } from '../notifications'
-import { GENERAL, GENERAL_ID, type Project } from '../projects'
+import { GENERAL, GENERAL_ID, type Department, type Project } from '../projects'
 import { facts } from './facts'
 import securityPdf from './information-security-guidelines.pdf?url'
 import mobilePdf from './mobile-app-developer-guide.pdf?url'
@@ -9,30 +9,104 @@ import policyPdf from './work-from-home-policy.pdf?url'
 
 // Made-up data in the shape of the real API responses.
 
-export const projects: Project[] = [
+export const OWNER_ID = 'e5f0c2de-0001-4000-8000-000000000001'
+
+const DEPARTMENTS_SINCE = { createdAt: '2024-01-08T08:00:00Z', updatedAt: '2024-01-08T08:00:00Z' }
+
+const commerce: Department = {
+  uuid: 'd4f0c2de-0001-4000-8000-000000000001',
+  name: 'E-commerce',
+  description: 'Everything that customers buy online.',
+  ...DEPARTMENTS_SINCE,
+}
+const finance: Department = {
+  uuid: 'd4f0c2de-0002-4000-8000-000000000002',
+  name: 'Finance',
+  description: 'Payments, invoices and salaries.',
+  ...DEPARTMENTS_SINCE,
+}
+
+export const departments: Department[] = [
+  commerce,
+  finance,
   {
-    id: 'webshop',
-    name: 'Webshop',
-    description: 'The online shop that customers see.',
-    questions: ['How do I run it locally?', 'How do we deploy?', 'How do I get access?'],
+    uuid: 'd4f0c2de-0003-4000-8000-000000000003',
+    name: 'Human Resources',
+    description: 'Hiring, contracts and leave.',
+    ...DEPARTMENTS_SINCE,
   },
   {
-    id: 'payments-api',
-    name: 'Payments API',
-    description: 'Takes payments and sends refunds.',
-    questions: ['How do I run it locally?', 'How do we deploy?', 'How do I get access?'],
-  },
-  {
-    id: 'mobile-app',
-    name: 'Mobile app',
-    description: 'The shop on Android and iPhone.',
-    questions: ['How do I run it locally?', 'When is the next release?', 'How do I get access?'],
+    uuid: 'd4f0c2de-0004-4000-8000-000000000004',
+    name: 'IT',
+    description: 'Laptops, accounts and access.',
+    ...DEPARTMENTS_SINCE,
   },
 ]
 
-/** Null for the general documents. */
+const inShort = ({ uuid, name }: Department) => ({ uuid, name })
+
+export const projects: Project[] = [
+  {
+    uuid: 'c3f0c2de-0001-4000-8000-000000000001',
+    name: 'Webshop',
+    description: 'The online shop that customers see.',
+    ownerId: OWNER_ID,
+    department: inShort(commerce),
+    classification: 'INTERNAL',
+    status: 'ACTIVE',
+    startAt: '2025-02-03T08:00:00Z',
+    endAt: null,
+    createdAt: '2025-02-03T08:00:00Z',
+    updatedAt: '2026-11-02T16:00:00Z',
+    questions: ['How do I run it locally?', 'How do we deploy?', 'How do I get access?'],
+  },
+  {
+    uuid: 'c3f0c2de-0002-4000-8000-000000000002',
+    name: 'Payments API',
+    description: 'Takes payments and sends refunds.',
+    ownerId: OWNER_ID,
+    department: inShort(finance),
+    classification: 'CONFIDENTIAL',
+    status: 'ACTIVE',
+    startAt: '2025-05-12T08:00:00Z',
+    endAt: null,
+    createdAt: '2025-05-12T08:00:00Z',
+    updatedAt: '2026-11-02T16:00:00Z',
+    questions: ['How do I run it locally?', 'How do we deploy?', 'How do I get access?'],
+  },
+  {
+    uuid: 'c3f0c2de-0003-4000-8000-000000000003',
+    name: 'Mobile app',
+    description: 'The shop on Android and iPhone.',
+    ownerId: OWNER_ID,
+    department: inShort(commerce),
+    classification: 'INTERNAL',
+    status: 'ACTIVE',
+    startAt: '2025-09-01T08:00:00Z',
+    endAt: null,
+    createdAt: '2025-09-01T08:00:00Z',
+    updatedAt: '2026-11-02T16:00:00Z',
+    questions: ['How do I run it locally?', 'When is the next release?', 'How do I get access?'],
+  },
+  {
+    uuid: 'c3f0c2de-0004-4000-8000-000000000004',
+    name: 'Customer portal',
+    description: 'The old account pages, which the webshop replaced.',
+    ownerId: OWNER_ID,
+    department: inShort(commerce),
+    classification: 'INTERNAL',
+    status: 'ARCHIVED',
+    startAt: '2024-02-05T08:00:00Z',
+    endAt: '2026-06-30T16:00:00Z',
+    createdAt: '2024-02-05T08:00:00Z',
+    updatedAt: '2026-06-30T16:00:00Z',
+    questions: [],
+  },
+]
+
+/** The files of a project start with its name. Null for the general documents. */
 function projectOf(fileName: string): string | null {
-  return projects.find(({ id }) => fileName.startsWith(`${id}-`))?.id ?? null
+  return projects.find(({ name }) => fileName.startsWith(`${name.toLowerCase().replaceAll(' ', '-')}-`))?.uuid ?? null
 }
 
 export const POLICY_ID = 'a1f0c2de-0001-4000-8000-000000000001'
@@ -87,7 +161,7 @@ const olderDocuments: [string, number][] = [
   ['scanned-delivery-note', 74],
   ['brand-guidelines', 80],
   ['procurement-policy', 80],
-  ['social-media-policy', 80],
+  ['customer-portal-guide', 80],
   ['customer-support-handbook', 84],
   ['scanned-parking-permit', 87],
   ['offboarding-checklist', 87],
@@ -160,7 +234,7 @@ export function answerTo(question: string, { documentId, projectId }: Scope) {
     if (documentId && document.id !== documentId) return []
     if (projectId && document.projectId !== null && document.projectId !== projectId) return []
     if (projectId === GENERAL_ID && document.projectId !== null) return []
-    const projectName = projects.find(({ id }) => id === document.projectId)?.name ?? GENERAL.name
+    const projectName = projects.find(({ uuid }) => uuid === document.projectId)?.name ?? GENERAL.name
     return [{ ...fact, document, projectName }]
   })
   const projectIds = new Set(found.flatMap(({ document }) => document.projectId ?? []))

@@ -6,6 +6,9 @@ export function checkProjectName(value: string, projects: Project[], hint: strin
   const newName = value.trim()
   if (!newName) throw new MessageError('Enter a name for the new project.')
   const existing = projects.find(({ name }) => name.toLowerCase() === newName.toLowerCase())
+  if (existing?.status === 'ARCHIVED') {
+    throw new MessageError(`${existing.name} already exists, and is archived. Enter another name.`)
+  }
   if (existing) throw new MessageError(`${existing.name} already exists. ${hint}`)
   return newName
 }

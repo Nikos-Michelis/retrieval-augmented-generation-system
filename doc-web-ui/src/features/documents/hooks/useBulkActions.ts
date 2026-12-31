@@ -47,6 +47,7 @@ export function useBulkActions(selected: Document[], clear: () => void) {
     {
       name: 'Delete',
       Icon: Trash2Icon,
+      isDelete: true,
       documents: selected,
       confirmation: remove,
       disabledReason: reason('delete'),

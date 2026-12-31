@@ -1,10 +1,15 @@
 import { FileTextIcon } from 'lucide-react'
+import { useBrowserPdf } from '../../hooks/useBrowserPdf'
 import { usePreview } from '../../hooks/usePreview'
 import type { ViewerTarget } from '../../hooks/useViewer'
+import { PdfPages } from './PdfPages'
 
-export function Preview({ target: { documentId, fileName, page, content } }: { target: ViewerTarget }) {
+export function Preview({ target }: { target: ViewerTarget }) {
+  const { documentId, fileName, page, content } = target
   const url = usePreview(documentId)
+  const hasBrowserPdf = useBrowserPdf()
 
+  if (url && !hasBrowserPdf) return <PdfPages key={url} url={url} target={target} />
   if (url) {
     const src = `${url}#page=${page}&navpanes=0`
     // The key reloads the viewer: a change of #page alone does not move it.

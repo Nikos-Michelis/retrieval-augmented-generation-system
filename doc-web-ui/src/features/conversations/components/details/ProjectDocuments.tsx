@@ -1,28 +1,27 @@
 import { FileTextIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Document } from '@/common/api/documents'
 import { StatusBadge } from '@/common/components/document/StatusBadge'
-import { Button } from '@/common/components/ui/button'
+import { ProjectFacts } from '@/common/components/project/ProjectFacts'
+import type { ProjectWithDocuments } from '@/common/hooks/useProjects'
 import { FirstUpload } from '@/features/documents/components/table/FirstUpload'
 
-type Props = { projectId: string; description: string; documents: Document[]; onShowConversation: () => void }
+export function ProjectDocuments({ project }: { project: ProjectWithDocuments }) {
+  const { uuid, description, status, documents } = project
 
-export function ProjectDocuments({ projectId, description, documents, onShowConversation }: Props) {
   return (
     <section
       aria-labelledby="project-documents"
       className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-6"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="project-documents" className="font-medium">
-            Documents
-          </h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-        <Button variant="outline" size="sm" className="lg:hidden" onClick={onShowConversation}>
-          Show conversation
-        </Button>
+      <div>
+        <h2 id="project-documents" className="font-medium">
+          Documents
+        </h2>
+        <p className="text-sm text-muted-foreground max-lg:hidden">{description}</p>
+      </div>
+      {/* A small screen has them in the details. */}
+      <div className="max-lg:hidden">
+        <ProjectFacts project={project} />
       </div>
       {documents.length > 0 ? (
         <ul className="divide-y rounded-lg border bg-card">
@@ -42,7 +41,7 @@ export function ProjectDocuments({ projectId, description, documents, onShowConv
       ) : (
         <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
           <p>This project has no documents.</p>
-          <FirstUpload projectId={projectId} />
+          {status === 'ACTIVE' ? <FirstUpload projectId={uuid} /> : null}
         </div>
       )}
     </section>

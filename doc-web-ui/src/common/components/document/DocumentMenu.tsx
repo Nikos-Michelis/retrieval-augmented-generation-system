@@ -2,6 +2,8 @@ import { EllipsisVerticalIcon } from 'lucide-react'
 import { Fragment } from 'react'
 import type { Document } from '@/common/api/documents'
 import { useDocumentActions } from '@/common/hooks/useDocumentActions'
+import { cn } from '@/common/utils/cn'
+import { DELETE_TEXT } from '@/common/utils/deleteColors'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -36,11 +38,15 @@ export function DocumentMenu({ document }: { document: Document }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-36">
-          {actions.map(({ label, Icon, disabledReason, run }, index) => (
+          {actions.map(({ label, Icon, isDelete, disabledReason, run }, index) => (
             <Fragment key={label}>
               {index > 0 ? <DropdownMenuSeparator /> : null}
-              <DropdownMenuItem disabled={disabledReason !== null} onSelect={run}>
-                <Icon aria-hidden="true" />
+              <DropdownMenuItem
+                disabled={disabledReason !== null}
+                className={cn(isDelete && DELETE_TEXT)}
+                onSelect={run}
+              >
+                <Icon aria-hidden="true" className={cn(isDelete && 'text-current')} />
                 <span className="grid">
                   {label}
                   {disabledReason ? <span className="text-xs">{disabledReason}</span> : null}

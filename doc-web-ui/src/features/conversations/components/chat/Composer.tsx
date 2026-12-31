@@ -26,8 +26,8 @@ export function Composer({ isAnswering, onSubmit }: Props) {
           maxLength={MAX_QUESTION_LENGTH}
           required
           rows={1}
-          // On its own row while the sound line needs the space.
-          className={`max-h-48 min-h-9 min-w-0 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent ${voice.phase === 'recording' ? 'basis-full' : 'flex-1'}`}
+          // On its own row while the sound line needs the space, or with very large text.
+          className={`max-h-48 min-h-9 min-w-[min(100%,8rem)] touch:min-h-11 touch:py-2.5 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent ${voice.phase === 'recording' ? 'basis-full' : 'flex-1'}`}
           onKeyDown={submitOnEnter}
         />
         <VoiceButton voice={voice} />

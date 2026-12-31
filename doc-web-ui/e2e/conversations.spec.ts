@@ -71,6 +71,8 @@ test('the AI disclaimer is under every question box, also after an answer', asyn
   await page.goto('/')
   await expect(disclaimer).toBeVisible()
   await page.getByRole('link', { name: 'Ask', exact: true }).click()
+  // The home page has a question box too, so wait until it is gone.
+  await expect(page.getByRole('heading', { name: 'What do you want to find in the documents?' })).toBeVisible()
   await expect(disclaimer).toBeVisible()
   await page.getByLabel('Question').fill('How many vacation days do we get?')
   await page.getByRole('button', { name: 'Send' }).click()

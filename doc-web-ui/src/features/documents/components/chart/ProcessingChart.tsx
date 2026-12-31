@@ -4,8 +4,8 @@ import type { Day } from '../../utils/processingByDay'
 
 // Told apart by color-blind readers too, on both backgrounds.
 const CONFIG = {
-  ready: { label: 'Ready', theme: { light: 'var(--color-green-600)', dark: '#00b84a' } },
-  failed: { label: 'Failed', theme: { light: 'var(--color-red-700)', dark: 'var(--color-red-600)' } },
+  ready: { label: 'Ready', color: 'var(--chart-ready)' },
+  failed: { label: 'Failed', color: 'var(--chart-failed)' },
 } satisfies ChartConfig
 
 // Not stacked: a failed line on top of the ready one would color every peak red.
@@ -16,7 +16,7 @@ const formatDay = (date: unknown): string => dayFormat.format(new Date(String(da
 
 export function ProcessingChart({ days }: { days: Day[] }) {
   return (
-    <ChartContainer config={CONFIG} className="aspect-auto h-[250px] w-full">
+    <ChartContainer config={CONFIG} className="aspect-auto h-62.5 w-full">
       <AreaChart data={days} margin={{ top: 8, right: 8 }}>
         <defs>
           {SERIES.map((name) => (

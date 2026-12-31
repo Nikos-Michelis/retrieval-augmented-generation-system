@@ -9,13 +9,13 @@ export function ProjectFilter({ value, onChange }: Props) {
 
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label="Filter by project">
+      <SelectTrigger aria-label="Filter by project" className="max-w-full grow @2xl/main:grow-0">
         <SelectValue placeholder="Unknown project" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL_PROJECTS}>All projects</SelectItem>
-        {projects.map(({ id, name }) => (
-          <SelectItem key={id} value={id}>
+        {projects.map(({ uuid, name }) => (
+          <SelectItem key={uuid} value={uuid}>
             {name}
           </SelectItem>
         ))}

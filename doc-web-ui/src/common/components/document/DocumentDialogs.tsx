@@ -33,6 +33,7 @@ export function DocumentDialogs({ document, reembed, remove, move, returnFocus }
         title={`Delete ${fileName}?`}
         text="The document and your conversation about it will be deleted. This cannot be undone."
         label="Delete"
+        isDelete
         pendingLabel="Deleting…"
         onCloseAutoFocus={returnFocus}
       />

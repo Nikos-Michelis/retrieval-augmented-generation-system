@@ -32,7 +32,7 @@ export function Pagination({ page, pageCount, setPage, pageSize, setPageSize, se
           </SelectContent>
         </Select>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <span role="status" className="mr-2 tabular-nums">
           Page {page} of {pageCount}
         </span>

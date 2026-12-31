@@ -12,6 +12,7 @@ import {
 } from '@/common/components/ui/sidebar'
 import type { AuthUser } from '@/features/auth/context/AuthContext'
 import { HomeLink } from '../HomeLink'
+import { ThemeToggle } from '../ThemeToggle'
 import { MORE_ITEMS, NAV_ITEMS } from '../navItems'
 import { DocumentHistory } from './DocumentHistory'
 import { NavLinks } from './NavLinks'
@@ -23,8 +24,9 @@ export function AppSidebar({ user }: { user: AuthUser }) {
 
   return (
     <Sidebar variant="inset">
-      <SidebarHeader>
+      <SidebarHeader role="banner" className="flex-row items-center justify-between">
         <HomeLink onClick={() => setOpenMobile(false)} />
+        <ThemeToggle className="md:hidden" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

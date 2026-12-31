@@ -1,7 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { Card, CardContent, CardDescription, CardTitle } from '@/common/components/ui/card'
+import { Skeleton } from '@/common/components/ui/skeleton'
 import { useProcessing } from '../../hooks/useProcessing'
-import { ProcessingChart } from './ProcessingChart'
 import { RangeFilter } from './RangeFilter'
+
+// The chart library is large, and the documents do not have to wait for it.
+const ProcessingChart = lazy(() => import('./ProcessingChart').then((m) => ({ default: m.ProcessingChart })))
 
 export function ProcessingCard() {
   const { range, setRange, days, ready, failed, successRate } = useProcessing()
@@ -18,19 +22,21 @@ export function ProcessingCard() {
         </div>
         <CardContent className="flex flex-col gap-3 px-2 sm:px-6">
           {successRate === null ? (
-            <p className="flex h-[250px] items-center justify-center text-sm text-muted-foreground">
+            <p className="flex h-62.5 items-center justify-center text-sm text-muted-foreground">
               No document of this period has finished processing.
             </p>
           ) : (
-            <ProcessingChart days={days} />
+            <Suspense fallback={<Skeleton className="h-62.5" />}>
+              <ProcessingChart days={days} />
+            </Suspense>
           )}
           <ul className="flex justify-center gap-6 text-sm">
             <li className="flex items-center gap-2">
-              <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-green-600 dark:bg-[#00b84a]" />
+              <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-chart-ready" />
               {ready} ready
             </li>
             <li className="flex items-center gap-2">
-              <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-red-700 dark:bg-red-600" />
+              <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-chart-failed" />
               {failed} failed
             </li>
           </ul>

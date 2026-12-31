@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* A phone, a tablet, or a small window: controls are at least 44px, for a thumb. */
+@custom-variant touch {
+  @media (width < 64rem), (pointer: coarse) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -34,6 +40,13 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-highlight: var(--highlight);
+  --color-chart-ready: var(--chart-ready);
+  --color-chart-failed: var(--chart-failed);
 }
 
 :root {
@@ -65,6 +78,15 @@
   --sidebar-accent-foreground: hsl(30 10% 10%);
   --sidebar-border: hsl(40 17% 86%);
   --sidebar-ring: hsl(38 6% 52%);
+  /* Colors with a meaning. The theme above has none. */
+  --success: var(--color-green-700);
+  --info: var(--color-blue-700);
+  --warning: var(--color-amber-800);
+  --danger: var(--color-red-700);
+  /* The yellow of the logo, on the primary color. */
+  --highlight: var(--color-amber-300);
+  --chart-ready: var(--color-green-600);
+  --chart-failed: var(--color-red-700);
 }
 
 .dark {
@@ -95,6 +117,13 @@
   --sidebar-accent-foreground: hsl(44 45% 95%);
   --sidebar-border: hsl(0 0% 22%);
   --sidebar-ring: hsl(0 0% 50%);
+  --success: var(--color-green-400);
+  --info: var(--color-blue-400);
+  --warning: var(--color-amber-400);
+  --danger: var(--color-red-400);
+  --highlight: var(--color-amber-700);
+  --chart-ready: #00b84a;
+  --chart-failed: var(--color-red-600);
 }
 
 /* The sketch on the home page. Used with motion-safe, so it stands still for people who ask for less motion. */
@@ -109,7 +138,12 @@
   --animate-lean: lean 10s ease-in-out infinite;
   --animate-look-up: look-up 10s ease-in-out infinite;
   --animate-follow: follow 10s ease-in-out infinite;
+  /* A view that comes to the front on a small screen. */
+  --animate-view-in: view-in 250ms ease-out;
 
+  @keyframes view-in {
+    from { opacity: 0; translate: 0 8px; }
+  }
   @keyframes flicker {
     0%, 100% { opacity: 1; scale: 1; }
     30% { opacity: 0.75; scale: 0.95; }

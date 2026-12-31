@@ -14,8 +14,8 @@ export function ProjectSelect({ value, onChange }: Props) {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL_PROJECTS}>All documents</SelectItem>
-        {projects.map(({ id, name }) => (
-          <SelectItem key={id} value={id}>
+        {projects.map(({ uuid, name }) => (
+          <SelectItem key={uuid} value={uuid}>
             {name}
           </SelectItem>
         ))}

@@ -3,42 +3,39 @@ import { GENERAL_ID } from '@/common/api/projects'
 import { Button } from '@/common/components/ui/button'
 import { useProject } from '@/common/hooks/useProjects'
 import { projectTopic } from '../api/history'
-import { useViewer } from '../hooks/useViewer'
+import { useDocumentView } from '../hooks/useDocumentView'
 import { Chat } from './chat/Chat'
+import { ProjectDetails } from './details/ProjectDetails'
 import { ProjectDocuments } from './details/ProjectDocuments'
+import { ViewBar } from './shared/ViewBar'
 import { Workspace } from './shared/Workspace'
 import { DocumentViewer } from './viewer/DocumentViewer'
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
-  const { name, description, questions, documents } = useProject(projectId)
-  const { target, open, close, isInFront, setIsInFront } = useViewer(null)
+  const project = useProject(projectId)
+  const { name, questions } = project
+  const { view, setView, target, openSource, close } = useDocumentView(null)
 
   const isGeneral = projectId === GENERAL_ID
 
   return (
     <Workspace
-      isViewerInFront={isInFront}
+      isViewerInFront={view === 'document'}
+      areDetailsInFront={view === 'details'}
+      details={<ProjectDetails project={project} isInFront={view === 'details'} />}
+      bar={<ViewBar view={view} onChange={setView} isProject />}
       chat={
-        <>
-          <div className="flex justify-end border-b p-2 lg:hidden">
-            <Button variant="outline" size="sm" onClick={() => setIsInFront(true)}>
-              Show documents
-            </Button>
-          </div>
-          <Chat
-            topic={projectTopic(projectId)}
-            title={name}
-            greeting={
-              isGeneral
-                ? 'What do you want to find in the general documents?'
-                : `What do you want to know about ${name}?`
-            }
-            note={isGeneral ? undefined : 'Also searches the general documents.'}
-            starters={questions}
-            showFileNames
-            onOpenSource={open}
-          />
-        </>
+        <Chat
+          topic={projectTopic(projectId)}
+          title={name}
+          greeting={
+            isGeneral ? 'What do you want to find in the general documents?' : `What do you want to know about ${name}?`
+          }
+          note={isGeneral ? undefined : 'Also searches the general documents.'}
+          starters={questions}
+          showFileNames
+          onOpenSource={openSource}
+        />
       }
       viewer={
         target ? (
@@ -51,12 +48,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             }
           />
         ) : (
-          <ProjectDocuments
-            projectId={projectId}
-            description={description}
-            documents={documents}
-            onShowConversation={() => setIsInFront(false)}
-          />
+          <ProjectDocuments project={project} />
         )
       }
     />

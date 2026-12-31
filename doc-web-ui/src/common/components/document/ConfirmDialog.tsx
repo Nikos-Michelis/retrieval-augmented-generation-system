@@ -1,4 +1,5 @@
 import type { useConfirmedAction } from '@/common/hooks/useConfirmedAction'
+import { DELETE_FILL } from '@/common/utils/deleteColors'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,11 +16,12 @@ type Props = {
   title: string
   text: string
   label: string
+  isDelete?: boolean
   pendingLabel: string
   onCloseAutoFocus?: (event: Event) => void
 }
 
-export function ConfirmDialog({ action, title, text, label, pendingLabel, onCloseAutoFocus }: Props) {
+export function ConfirmDialog({ action, title, text, label, isDelete, pendingLabel, onCloseAutoFocus }: Props) {
   return (
     <AlertDialog open={action.isOpen} onOpenChange={action.changeOpen}>
       <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
@@ -34,7 +36,7 @@ export function ConfirmDialog({ action, title, text, label, pendingLabel, onClos
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={action.isPending}>Cancel</AlertDialogCancel>
-          <Button disabled={action.isPending} onClick={action.confirm}>
+          <Button disabled={action.isPending} className={isDelete ? DELETE_FILL : undefined} onClick={action.confirm}>
             {action.isPending ? pendingLabel : label}
           </Button>
         </AlertDialogFooter>

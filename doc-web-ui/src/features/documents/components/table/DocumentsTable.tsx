@@ -10,6 +10,7 @@ import { ColumnsMenu } from './ColumnsMenu'
 import { DocumentRow } from './DocumentRow'
 import { Pagination } from './Pagination'
 import { ProjectFilter } from './ProjectFilter'
+import { StatusSelect } from './StatusSelect'
 import { StatusTabs } from './StatusTabs'
 import { Upload } from './Upload'
 
@@ -21,16 +22,23 @@ export function DocumentsTable() {
 
   return (
     <Tabs value={status} onValueChange={setStatus} className="gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      {/* On a narrow page the upload stands above the filters, so that the filters are next to the table. */}
+      <div className="flex flex-col gap-4 @2xl/main:flex-row @2xl/main:flex-wrap @2xl/main:items-start @2xl/main:justify-between">
         <div className="flex max-w-full flex-wrap items-center gap-2">
+          <StatusSelect value={status} onChange={setStatus} counts={counts} />
           <StatusTabs counts={counts} />
           {hasProjects ? <ProjectFilter value={projectId} onChange={setProjectId} /> : null}
+          <div className="@min-[58rem]/main:hidden">
+            <ColumnsMenu {...columns} isIcon />
+          </div>
         </div>
         {hasSelection ? <BulkActions selected={selection.selected} onClear={selection.clear} /> : null}
         {/* Hidden and not removed, so that a running upload can still report its result. */}
-        <div className={cn(hasSelection && 'hidden')}>
+        <div className={cn('order-first @2xl/main:order-none', hasSelection && 'hidden')}>
           <Upload>
-            <ColumnsMenu {...columns} />
+            <div className="hidden @min-[58rem]/main:block">
+              <ColumnsMenu {...columns} />
+            </div>
           </Upload>
         </div>
       </div>
@@ -42,6 +50,7 @@ export function DocumentsTable() {
                 <TableHead className="w-0 pr-2 pl-4">
                   <div className="flex">
                     <Checkbox
+                      className="relative after:absolute after:-inset-3.5"
                       aria-label="Select all rows on this page"
                       checked={selection.pageState}
                       disabled={documents.length === 0}

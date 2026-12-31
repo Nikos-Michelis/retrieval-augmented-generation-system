@@ -10,9 +10,9 @@ export function useViewer(initial: ViewerTarget | null) {
   const [isInFront, setIsInFront] = useState(false)
 
   function open(citation: Citation): void {
-    setTarget(citation)
+    setTarget({ ...citation }) // a new object, so that the same source scrolls to its page again
     setIsInFront(true)
   }
 
-  return { target, open, close: () => setTarget(null), isInFront, setIsInFront }
+  return { target, open, close: () => setTarget(null), isInFront }
 }

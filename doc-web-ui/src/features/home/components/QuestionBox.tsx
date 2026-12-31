@@ -27,7 +27,7 @@ export function QuestionBox({ onSubmit, children }: Props) {
         className="max-h-60 min-h-20 resize-none border-0 bg-transparent text-lg shadow-none focus-visible:ring-0 md:text-lg dark:bg-transparent"
         onKeyDown={submitOnEnter}
       />
-      <div className="flex min-h-9 items-center gap-2">
+      <div className="flex min-h-9 flex-wrap items-center gap-2">
         {children}
         <VoiceButton voice={voice} />
         <Button type="submit" size="icon" className="rounded-xl" aria-label="Send" disabled={voice.isActive}>

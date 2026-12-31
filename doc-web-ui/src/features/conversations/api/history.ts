@@ -21,7 +21,7 @@ export function scopeOf(topic: string): Scope {
 }
 
 // The API stores no conversations, so they live in this browser tab until it closes.
-const STORAGE_KEY = `doc-web-ui.conversations.${isDemo ? 'demo' : 'api'}.v1`
+const STORAGE_KEY = `doc-web-ui.conversations.${isDemo ? 'demo' : 'api'}.v2`
 
 function loadConversations(): Conversation[] | null {
   const stored = sessionStorage.getItem(STORAGE_KEY)

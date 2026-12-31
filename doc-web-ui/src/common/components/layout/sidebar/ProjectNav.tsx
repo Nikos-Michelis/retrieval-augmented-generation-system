@@ -12,10 +12,10 @@ export function ProjectNav() {
 
   return (
     <SidebarSection title="Projects" action={<NewProjectAction />}>
-      {projects.map(({ id, name }) => (
-        <SidebarMenuItem key={id}>
-          <SidebarMenuButton asChild isActive={pathname === `/projects/${id}`}>
-            <NavLink to={`/projects/${id}`} onClick={() => setOpenMobile(false)}>
+      {projects.map(({ uuid, name }) => (
+        <SidebarMenuItem key={uuid}>
+          <SidebarMenuButton asChild isActive={pathname === `/projects/${uuid}`}>
+            <NavLink to={`/projects/${uuid}`} onClick={() => setOpenMobile(false)}>
               <FolderIcon />
               <span className="truncate">{name}</span>
             </NavLink>

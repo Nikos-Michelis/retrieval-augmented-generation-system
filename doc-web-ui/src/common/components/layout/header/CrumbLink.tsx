@@ -10,7 +10,7 @@ export function CrumbLink({ to, className = '', children }: Props) {
     <>
       <BreadcrumbItem className={`shrink-0 ${className}`}>
         <BreadcrumbLink asChild>
-          <Link to={to} className="block max-w-32 truncate sm:max-w-60">
+          <Link to={to} className="block max-w-32 truncate touch:py-3 sm:max-w-60">
             {children}
           </Link>
         </BreadcrumbLink>

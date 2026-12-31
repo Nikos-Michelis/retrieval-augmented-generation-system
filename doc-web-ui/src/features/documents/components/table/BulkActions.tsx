@@ -13,20 +13,28 @@ export function BulkActions({ selected, onClear }: Props) {
     <div
       role="group"
       aria-label="Actions for the selected documents"
-      className="flex flex-col gap-1.5 @3xl/main:items-end"
+      className="order-first flex flex-col gap-1.5 @2xl/main:order-none @2xl/main:items-end"
     >
       <div className="flex flex-wrap gap-2">
-        {actions.map(({ name, Icon, documents, confirmation, disabledReason, title, text, pendingLabel }) => (
+        {actions.map(({ name, Icon, isDelete, documents, confirmation, disabledReason, title, text, pendingLabel }) => (
           <div key={name}>
             <ActionButton
               action={{
                 label: `${name} (${documents.length})`,
                 Icon,
+                isDelete,
                 disabledReason,
                 run: () => confirmation.changeOpen(true),
               }}
             />
-            <ConfirmDialog action={confirmation} title={title} text={text} label={name} pendingLabel={pendingLabel} />
+            <ConfirmDialog
+              action={confirmation}
+              title={title}
+              text={text}
+              label={name}
+              isDelete={isDelete}
+              pendingLabel={pendingLabel}
+            />
           </div>
         ))}
         <Button variant="ghost" size="sm" onClick={onClear}>

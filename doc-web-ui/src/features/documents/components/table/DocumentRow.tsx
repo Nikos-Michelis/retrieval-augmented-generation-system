@@ -24,7 +24,7 @@ export function DocumentRow({ document, isVisible, isSelected, onSelect }: Props
         {/* Above the link of the row, with room around it, so that a near miss does not open the document. */}
         <div className="flex">
           <Checkbox
-            className="relative z-10 after:absolute after:-inset-3"
+            className="relative z-10 after:absolute after:-inset-3.5"
             aria-label={`Select ${document.fileName}`}
             checked={isSelected}
             onCheckedChange={(checked) => onSelect(checked === true)}

@@ -9,8 +9,8 @@ export function Upload({ children }: { children: ReactNode }) {
   const upload = useUpload()
 
   return (
-    <div className="flex max-w-sm flex-col gap-1.5 @3xl/main:items-end @3xl/main:text-right">
-      <div className="flex gap-2">
+    <div className="flex max-w-sm flex-col gap-1.5 @2xl/main:items-end @2xl/main:text-right">
+      <div className="flex flex-wrap gap-2">
         {children}
         {hasProjects ? <UploadDialog upload={upload} /> : <UploadButton upload={upload} />}
       </div>

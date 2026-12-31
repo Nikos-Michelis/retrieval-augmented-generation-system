@@ -6,10 +6,10 @@ import { formatDate } from '@/common/utils/formatDate'
 const KINDS = {
   ready: {
     Icon: CircleCheckIcon,
-    color: 'text-green-700 dark:text-green-400',
+    color: 'text-success',
     title: () => 'Ready to answer questions',
   },
-  failed: { Icon: CircleXIcon, color: 'text-red-700 dark:text-red-400', title: () => 'Could not be processed' },
+  failed: { Icon: CircleXIcon, color: 'text-danger', title: () => 'Could not be processed' },
   newGuide: {
     Icon: FilePlusIcon,
     color: 'text-muted-foreground',
