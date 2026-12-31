@@ -8,7 +8,7 @@ Employees upload documents in PDF format, up to 50 MB each. Processing takes pla
 
 Access is restricted to company employees. For this reason, authentication is based on a Microsoft Entra ID workforce tenant, the organization's own employee directory, which allows users to sign in with their existing work accounts.
 
-![Architecture diagram](docs/architecture/infra/RAG-System-v1.0.0.drawio.png)
+![Architecture diagram](docs/architecture/infra/rag-system-v1.0.0.drawio.png)
 
 ## Modules
 
