@@ -1,11 +1,8 @@
 package com.rag.ingestion.settings.exceptions.auth;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
 @Getter
-@ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
 public class RateLimitException extends RuntimeException{
     private final Long delay;
     public RateLimitException(String message) {

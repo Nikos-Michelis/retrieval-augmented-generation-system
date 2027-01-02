@@ -10,7 +10,9 @@ import com.rag.ingestion.service.BlobCrudService;
 import com.rag.ingestion.service.DocumentProcessor;
 import com.rag.ingestion.service.DocumentPersistenceService;
 import com.rag.ingestion.service.EmbeddingService;
+import com.rag.ingestion.settings.exceptions.document.DocumentNotFoundException;
 import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
+import com.rag.ingestion.settings.exceptions.document.FailureReason;
 import com.rag.ingestion.utils.PdfChunker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,11 +32,12 @@ public class DocumentProcessorImpl implements DocumentProcessor {
     private final EmbeddingService embeddingService;
     private final DocumentEventPublisher documentEventPublisher;
     private final PdfChunker pdfChunker;
+
     @Override
     public void process(UUID id, DocumentTypes type) {
 
         Document document = documentSourceRepository.findById(id)
-                .orElseThrow(()-> new DocumentUnprocessableException("Document not found: " + id));
+                .orElseThrow(()-> new DocumentNotFoundException(FailureReason.RECORD_MISSING, "Document not found: " + id));
 
         if (document.status() == DocumentStatus.READY) {
             documentEventPublisher.documentReady(document);
@@ -46,11 +49,11 @@ public class DocumentProcessorImpl implements DocumentProcessor {
         byte[] content = blobCrudService.download(id, type);
         List<Chunk> chunks = switch (type) {
             case PDF -> pdfChunker.splitIntoOverlappingChunks(content);
-            case WORD, MD -> throw new DocumentUnprocessableException("No reader yet for " + type + " document " + id);
+            case WORD, MD -> throw new DocumentUnprocessableException(FailureReason.UNSUPPORTED_TYPE, "No reader yet for " + type + " document " + id);
         };
 
         if (chunks.isEmpty()) {
-            throw new DocumentUnprocessableException("No text in document " + id);
+            throw new DocumentUnprocessableException(FailureReason.NO_TEXT, "No text in document " + id);
         }
 
         List<float[]> embeddings = embeddingService.embedAll(chunks.stream().map(Chunk::content).toList());

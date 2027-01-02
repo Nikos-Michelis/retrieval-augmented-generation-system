@@ -2,7 +2,7 @@ spring:
   application:
     name: doc-api-search
   profiles:
-    active: ${API_PROFILE:dev}
+    active: ${API_PROFILE}
   datasource:
     hikari:
       maximum-pool-size: 5

@@ -8,6 +8,7 @@ import com.azure.spring.messaging.servicebus.implementation.core.annotation.Serv
 import com.azure.spring.messaging.servicebus.support.ServiceBusMessageHeaders;
 import com.rag.ingestion.model.DocumentTypes;
 import com.rag.ingestion.service.DocumentProcessor;
+import com.rag.ingestion.settings.exceptions.document.DocumentNotFoundException;
 import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,8 +43,8 @@ public class DocumentMessageHandler {
         try {
             processor.process(id, blobName.get().type());
             context.complete();
-        } catch (DocumentUnprocessableException e) {
-            log.warn("Document {} cannot be processed", id, e);
+        } catch (DocumentUnprocessableException | DocumentNotFoundException e) {
+            log.warn("Document {} cannot be processed: {}", id, e.getReason(), e);
             processor.onFailed(id);
             context.complete();
         } catch (RuntimeException e) {

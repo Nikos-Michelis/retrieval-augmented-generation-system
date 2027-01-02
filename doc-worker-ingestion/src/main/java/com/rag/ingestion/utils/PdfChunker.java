@@ -2,9 +2,11 @@ package com.rag.ingestion.utils;
 
 import com.rag.ingestion.model.Chunk;
 import com.rag.ingestion.settings.exceptions.document.DocumentUnprocessableException;
+import com.rag.ingestion.settings.exceptions.document.FailureReason;
 import com.rag.ingestion.utils.PdfLineExtractor.Line;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -20,8 +22,10 @@ public class PdfChunker {
     public List<Chunk> splitIntoOverlappingChunks(byte[] pdf) {
         try (PDDocument document = Loader.loadPDF(pdf)) {
             return splitByPageAndHeading(PdfLineExtractor.extract(document));
+        } catch (InvalidPasswordException e) {
+            throw new DocumentUnprocessableException(FailureReason.PASSWORD_PROTECTED, "The document is password-protected", e);
         } catch (IOException e) {
-            throw new DocumentUnprocessableException("Cannot read the document", e);
+            throw new DocumentUnprocessableException(FailureReason.CORRUPTED, "Cannot read the document", e);
         }
     }
 

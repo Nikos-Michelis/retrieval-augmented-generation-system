@@ -4,6 +4,7 @@ services:
     build: doc-api-search
     ports: ["8080:8080"]
     environment:
+      API_PROFILE: ${API_PROFILE}
       DB_URL: jdbc:postgresql://postgres:5432/docsearch
       STORAGE_CONNECTION_STRING: ${STORAGE_CONNECTION_STRING}
       OPENAI_ENDPOINT: ${OPENAI_ENDPOINT}

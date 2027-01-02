@@ -10,7 +10,7 @@ import org.springframework.core.io.Resource;
 public class ChatClientConfig {
 
     @Bean
-    ChatClient answerChatClient(ChatClient.Builder builder, @Value("classpath:prompts/system-prompt.st") Resource systemPrompt) {
+    public ChatClient answerChatClient(ChatClient.Builder builder, @Value("classpath:prompts/system-prompt.st") Resource systemPrompt) {
         return builder.defaultSystem(systemPrompt).build();
     }
 }

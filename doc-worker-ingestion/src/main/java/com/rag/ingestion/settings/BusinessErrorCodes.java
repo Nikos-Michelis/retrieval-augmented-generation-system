@@ -1,8 +1,5 @@
 package com.rag.ingestion.settings;
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
-
-import static org.springframework.http.HttpStatus.*;
 
 /**
  * 1XX for general errors.
@@ -11,27 +8,25 @@ import static org.springframework.http.HttpStatus.*;
  */
 @Getter
 public enum BusinessErrorCodes {
-    NO_CODE(0, NOT_IMPLEMENTED, "No code"),
+    NO_CODE(0, "No code"),
 
-    INVALID_REQUEST_PARAM(101, BAD_REQUEST, "Invalid request parameter value."),
-    ENTITY_CONFLICT(102, CONFLICT, "Entity has already been added to your list."),
-    ENTITY_NOT_FOUND(103, NOT_FOUND, "Entity Not Found."),
-    INVALID_HEADERS(104, BAD_REQUEST, "Entity Not Found."),
-    UNAVAILABLE_REMOTE_API(105, SERVICE_UNAVAILABLE, "Failed to call remote service."),
-    ERROR_REMOTE_API(106, INTERNAL_SERVER_ERROR, "Remote API returned an error."),
+    INVALID_REQUEST_PARAM(101, "Invalid request parameter value."),
+    ENTITY_CONFLICT(102, "Entity has already been added to your list."),
+    ENTITY_NOT_FOUND(103, "Entity Not Found."),
+    INVALID_HEADERS(104, "Entity Not Found."),
+    UNAVAILABLE_REMOTE_API(105, "Failed to call remote service."),
+    ERROR_REMOTE_API(106, "Remote API returned an error."),
 
-    RATE_LIMIT_EXCEED(301, TOO_MANY_REQUESTS, "You have exceed the maximum number of allowed requests. Please try again later."),
+    RATE_LIMIT_EXCEED(301, "You have exceed the maximum number of allowed requests. Please try again later."),
 
-    ACCESS_DENIED(401, FORBIDDEN, "You don't have the permission to perform this action."),
+    ACCESS_DENIED(401, "You don't have the permission to perform this action."),
     ;
 
     private final int code;
     private final String description;
-    private final HttpStatus httpStatus;
 
-    BusinessErrorCodes(int code, HttpStatus status, String description) {
+    BusinessErrorCodes(int code, String description) {
         this.code = code;
         this.description = description;
-        this.httpStatus = status;
     }
 }

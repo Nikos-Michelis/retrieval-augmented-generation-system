@@ -1,23 +1,22 @@
 package com.rag.ingestion.settings.exceptions.document;
 
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
 
 @Getter
 public class DocumentException extends RuntimeException {
-    private final HttpStatus status;
+    private final FailureReason reason;
     private final String title;
     private Throwable throwable;
 
-    public DocumentException(String title, String message, HttpStatus status) {
+    public DocumentException(FailureReason reason, String title, String message) {
         super(message);
-        this.status = status;
+        this.reason = reason;
         this.title = title;
     }
 
-    public DocumentException(String title, String message, Throwable throwable, HttpStatus status) {
+    public DocumentException(FailureReason reason, String title, String message, Throwable throwable) {
         super(message, throwable);
-        this.status = status;
+        this.reason = reason;
         this.title = title;
         this.throwable = throwable;
     }

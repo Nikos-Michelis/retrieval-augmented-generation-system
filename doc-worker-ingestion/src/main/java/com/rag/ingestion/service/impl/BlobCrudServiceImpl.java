@@ -6,6 +6,8 @@ import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.rag.ingestion.model.DocumentTypes;
 import com.rag.ingestion.model.FileInfo;
 import com.rag.ingestion.service.BlobCrudService;
+import com.rag.ingestion.settings.exceptions.document.DocumentNotFoundException;
+import com.rag.ingestion.settings.exceptions.document.FailureReason;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -49,7 +51,7 @@ public class BlobCrudServiceImpl implements BlobCrudService {
         BlobClient blobClient = containerClient.getBlobClient(name);
 
         if (!blobClient.exists()) {
-            throw new RuntimeException("File not found: " + name);
+            throw new DocumentNotFoundException(FailureReason.FILE_MISSING, "File not found: " + name);
         }
 
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

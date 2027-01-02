@@ -28,7 +28,7 @@ read -rp "Create the missing tickets there? [y/N] " answer
 echo "1/4 Labels and milestones"
 label() { gh label create "$1" --repo "$REPO" --color "$2" --force >/dev/null; }
 label bug d73a4a; label story 0e8a16; label task 1d76db; label optional cccccc
-for c in doc-api-search doc-worker-ingestion doc-func-reconciler doc-func-notifications infrastructure "web page"; do
+for c in doc-api-search doc-worker-ingestion doc-func-reconciler doc-func-notifications doc-web-ui infrastructure; do
   label "$c" c5def5
 done
 MILESTONES=$(gh api "repos/$REPO/milestones?state=all&per_page=100" --jq '.[].title')

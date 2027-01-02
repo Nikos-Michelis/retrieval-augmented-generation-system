@@ -12,7 +12,7 @@ spring:
 azure:
   storage:
     endpoint: ${STORAGE_ENDPOINT:}
-    connection-string: ${STORAGE_CONNECTION_STRING:UseDevelopmentStorage=true}
+    connection-string: ${STORAGE_CONNECTION_STRING:}
 
 logging.level:
   com.rag: debug

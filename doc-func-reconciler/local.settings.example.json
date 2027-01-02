@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "java",
+    "AzureWebJobsStorage": "<STORAGE_CONNECTION_STRING from .env>",
+    "DB_URL": "jdbc:postgresql://localhost:5432/docsearch",
+    "DB_USER": "docsearch",
+    "DB_PASSWORD": "<DB_PASSWORD from .env>",
+    "EVENTGRID_TOPIC_ENDPOINT": "<EVENTGRID_TOPIC_ENDPOINT from .env>"
+  }
+}

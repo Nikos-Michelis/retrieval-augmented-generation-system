@@ -1,14 +1,12 @@
 package com.rag.ingestion.settings.exceptions.document;
 
-import org.springframework.http.HttpStatus;
-
 public class DocumentValidationException extends DocumentException {
 
-    public DocumentValidationException(String message) {
-        super("Invalid Document", message, HttpStatus.BAD_REQUEST);
+    public DocumentValidationException(FailureReason reason, String message) {
+        super(reason, "Invalid Document", message);
     }
 
-    public DocumentValidationException(String message, Throwable throwable) {
-        super("Invalid Document", message, throwable, HttpStatus.BAD_REQUEST);
+    public DocumentValidationException(FailureReason reason, String message, Throwable throwable) {
+        super(reason, "Invalid Document", message, throwable);
     }
 }

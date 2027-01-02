@@ -1,10 +1,13 @@
 package com.rag.ingestion.service.impl;
 
 import com.rag.ingestion.model.Chunk;
+import com.rag.ingestion.model.Document;
 import com.rag.ingestion.model.DocumentStatus;
 import com.rag.ingestion.repository.DocumentChunksRepository;
 import com.rag.ingestion.repository.DocumentSourceRepository;
 import com.rag.ingestion.service.DocumentPersistenceService;
+import com.rag.ingestion.settings.exceptions.document.DocumentNotFoundException;
+import com.rag.ingestion.settings.exceptions.document.FailureReason;
 import com.rag.ingestion.settings.exceptions.embedding.EmbeddingMismatchException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,7 +32,10 @@ public class DocumentPersistenceServiceImpl implements DocumentPersistenceServic
     @Transactional
     @Override
     public void saveOverlappingChunks(UUID id, List<Chunk> chunks, List<float[]> embeddings) {
-        if (documentSourceRepository.lockAndGetStatus(id) == DocumentStatus.READY) return;
+        Document document = documentSourceRepository.findDocumentById(id)
+                .orElseThrow(() -> new DocumentNotFoundException(FailureReason.RECORD_MISSING, "Document " + id + " is not in the database"));
+
+        if (document.status() == DocumentStatus.READY) return;
 
         if (chunks.size() != embeddings.size()) {
             throw new EmbeddingMismatchException(chunks.size() + " chunks, " + embeddings.size() + " embeddings");
